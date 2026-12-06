@@ -2,15 +2,14 @@
 	import { ICONS, type IconName } from '$lib/icons';
 
 	let { name, size = 'md' }: { name: IconName; size?: 'md' | 'sm' } = $props();
+
+	const Glyph = $derived(ICONS[name]);
+	const dimension = $derived(size === 'sm' ? 'var(--icon-size-sm)' : 'var(--icon-size)');
 </script>
 
-<svg
-	viewBox="0 0 16 16"
-	fill="currentColor"
+<Glyph
 	aria-hidden="true"
 	class="shrink-0"
-	style:width={size === 'sm' ? 'var(--icon-size-sm)' : 'var(--icon-size)'}
-	style:height={size === 'sm' ? 'var(--icon-size-sm)' : 'var(--icon-size)'}
->
-	<path fill-rule="evenodd" d={ICONS[name]} />
-</svg>
+	strokeWidth={2}
+	style="width: {dimension}; height: {dimension}"
+/>

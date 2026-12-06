@@ -1,30 +1,38 @@
-/** Small filled utility icons (16px viewBox), per DESIGN.md "Icons". */
+/**
+ * The app's icon set: semantic names mapped to Lucide icons (https://lucide.dev).
+ * Components reference icons only by these names (via `Icon`/`IconButton`), so swapping a glyph
+ * or the whole library happens here.
+ */
+import {
+	Check,
+	ChevronLeft,
+	ChevronRight,
+	CircleAlert,
+	CircleCheck,
+	ClipboardList,
+	Clock,
+	Rocket,
+	Trash2,
+	TriangleAlert,
+	Undo2,
+	X
+} from '@lucide/svelte';
+
 export const ICONS = {
-	'chevron-left':
-		'M10.3 3.3a1 1 0 0 1 0 1.4L7 8l3.3 3.3a1 1 0 1 1-1.4 1.4l-4-4a1 1 0 0 1 0-1.4l4-4a1 1 0 0 1 1.4 0Z',
-	'chevron-right':
-		'M5.7 3.3a1 1 0 0 1 1.4 0l4 4a1 1 0 0 1 0 1.4l-4 4a1 1 0 1 1-1.4-1.4L9 8 5.7 4.7a1 1 0 0 1 0-1.4Z',
-	close:
-		'M4.3 4.3a1 1 0 0 1 1.4 0L8 6.6l2.3-2.3a1 1 0 1 1 1.4 1.4L9.4 8l2.3 2.3a1 1 0 0 1-1.4 1.4L8 9.4l-2.3 2.3a1 1 0 0 1-1.4-1.4L6.6 8 4.3 5.7a1 1 0 0 1 0-1.4Z',
-	check:
-		'M13.2 4.3a1 1 0 0 1 0 1.4l-6 6a1 1 0 0 1-1.4 0l-3-3a1 1 0 1 1 1.4-1.4L6.5 9.6l5.3-5.3a1 1 0 0 1 1.4 0Z',
-	log: 'M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Zm3 4.7-3.6 4.1a.9.9 0 0 1-1.3.1L4.6 9a.9.9 0 1 1 1.2-1.3l.9.9 3-3.4A.9.9 0 1 1 11 6.2Z',
-	unlog:
-		'M6.2 2.3a.75.75 0 0 1 0 1.06L5.06 4.5H9.5a4.5 4.5 0 0 1 0 9H6a.75.75 0 0 1 0-1.5h3.5a3 3 0 0 0 0-6H5.06l1.14 1.14a.75.75 0 1 1-1.06 1.06L2.72 5.78a.75.75 0 0 1 0-1.06L5.14 2.3a.75.75 0 0 1 1.06 0Z',
-	trash:
-		'M6 1.5h4a1 1 0 0 1 1 1V3h2.5a.75.75 0 0 1 0 1.5H13l-.6 8.6A1.5 1.5 0 0 1 10.9 14.5H5.1a1.5 1.5 0 0 1-1.5-1.4L3 4.5h-.5a.75.75 0 0 1 0-1.5H5v-.5a1 1 0 0 1 1-1ZM6.5 3h3v-.25h-3V3Z',
-	clock:
-		'M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Zm.75 3v3.2l2.1 1.4a.75.75 0 1 1-.85 1.25L7.6 8.75A.75.75 0 0 1 7.25 8.1V4.5a.75.75 0 0 1 1.5 0Z',
-	alert:
-		'M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Zm0 3a.9.9 0 0 1 .9.9v2.8a.9.9 0 0 1-1.8 0V5.4a.9.9 0 0 1 .9-.9Zm0 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z',
-	/** Clipboard with a checklist: a day still being planned. */
-	clipboard:
-		'M6 1h4a.75.75 0 0 1 .75.75v.75H12a1.25 1.25 0 0 1 1.25 1.25v10A1.25 1.25 0 0 1 12 15H4a1.25 1.25 0 0 1-1.25-1.25v-10A1.25 1.25 0 0 1 4 2.5h1.25v-.75A.75.75 0 0 1 6 1ZM4.25 4.25v9.25h7.5V4.25h-7.5ZM5.75 7h4.5v1.25h-4.5V7Zm0 2.75h3V11h-3V9.75Z',
-	/** Rocket: a day marked ready to go. */
-	rocket:
-		'M8 1c1.9 1.4 2.75 3.6 2.75 6v4h-5.5V7c0-2.4.85-4.6 2.75-6Zm0 3.75a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5ZM5.25 8 3 10.25v2.25L5.25 11V8Zm5.5 0L13 10.25v2.25L10.75 11V8ZM6.5 11.75h3L8 15l-1.5-3.25Z',
-	warning:
-		'M7.13 2.5a1 1 0 0 1 1.74 0l5.5 9.75a1 1 0 0 1-.87 1.5h-11a1 1 0 0 1-.87-1.5l5.5-9.75ZM8 5.5a.75.75 0 0 0-.75.75v2.5a.75.75 0 0 0 1.5 0v-2.5A.75.75 0 0 0 8 5.5Zm0 5a.85.85 0 1 0 0 1.7.85.85 0 0 0 0-1.7Z'
+	'chevron-left': ChevronLeft,
+	'chevron-right': ChevronRight,
+	close: X,
+	check: Check,
+	log: CircleCheck,
+	unlog: Undo2,
+	trash: Trash2,
+	clock: Clock,
+	alert: CircleAlert,
+	/** A day still being planned. */
+	clipboard: ClipboardList,
+	/** A day marked ready. */
+	rocket: Rocket,
+	warning: TriangleAlert
 } as const;
 
 export type IconName = keyof typeof ICONS;

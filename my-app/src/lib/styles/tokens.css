@@ -34,7 +34,9 @@
 	--color-attention: #f2b84b;
 
 	/* Day stages (status markers in day headers and reviews) */
-	--color-ready: var(--color-proof-blue);
+	--color-launch: #fb8c3c;
+	--color-ready: var(--color-launch);
+	--color-info: var(--color-proof-blue);
 	--color-complete: var(--color-cat-teal);
 
 	/* Category colors — keys match CATEGORY_COLORS in domain/task.ts */
