@@ -47,8 +47,7 @@
 	--color-cat-teal: #4cc9b0;
 
 	/* Typography */
-	--font-sans:
-		'Inter Variable', 'SF Pro Display', -apple-system, system-ui, 'Segoe UI', Roboto, sans-serif;
+	--font-sans: 'Nunito', -apple-system, system-ui, 'Segoe UI', Roboto, sans-serif;
 	--font-mono: 'Berkeley Mono', 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 
 	--text-figure: 12px;
