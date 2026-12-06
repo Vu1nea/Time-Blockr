@@ -133,12 +133,15 @@
 	--popover-width: 340px;
 	--modal-width: 560px;
 	--overlay-gap: 8px;
+	--dropdown-max-h: 240px;
+	--dropdown-row-h: 32px;
 	--z-sticky: 10;
 	--z-sticky-header: 11;
 	--z-block: 2;
 	--z-now: 3;
 	--z-popover: 50;
 	--z-modal: 60;
+	--z-dropdown: 65;
 	--z-toast: 70;
 
 	/* Motion */

@@ -26,3 +26,17 @@ export function placeBeside(anchor: Rect, box: Size, viewport: Size, gap: number
 function clamp(v: number, min: number, max: number): number {
 	return Math.max(min, Math.min(v, Math.max(min, max)));
 }
+
+/**
+ * Place a dropdown under `anchor`, matching its width; flips above when there is more room there.
+ * Returns `maxHeight` so the list scrolls instead of overflowing the viewport. Pure, for testing.
+ */
+export function placeBelow(anchor: Rect, preferredHeight: number, viewport: Size, gap: number) {
+	const below = viewport.height - anchor.bottom - gap * 2;
+	const above = anchor.top - gap * 2;
+	const flip = below < preferredHeight && above > below;
+	const maxHeight = Math.max(0, Math.min(preferredHeight, flip ? above : below));
+	const top = flip ? anchor.top - gap - maxHeight : anchor.bottom + gap;
+	const left = clamp(anchor.left, gap, viewport.width - gap - anchor.width);
+	return { top, left, width: anchor.width, maxHeight };
+}
