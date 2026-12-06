@@ -6,10 +6,13 @@
 	import { categoryVar } from '$lib/color';
 	import { formatTimeRange } from '$lib/format';
 	import { getAppContext } from '$lib/stores/context';
+	import { logAction } from './log-action';
 
 	let { task, box }: { task: Task; box: BlockBox } = $props();
 
-	const { dialogs } = getAppContext();
+	const app = getAppContext();
+	const { dialogs } = app;
+	const logToggle = $derived(logAction(task, app));
 
 	const range = $derived(formatTimeRange(task.startMin, task.endMin));
 	const logged = $derived(task.loggedAt !== null);
@@ -49,10 +52,10 @@
 		<span class="max-w-full min-w-0 truncate figure-caption text-muted tabular-nums">{range}</span>
 	</button>
 	<IconButton
-		icon="log"
-		label="Log {task.title}"
+		icon={logToggle.icon}
+		label="{logToggle.label} {task.title}"
 		size="xs"
 		class="absolute top-0.5 right-0.5 bg-panel/80 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100"
-		onclick={() => dialogs.openLog(task.id)}
+		onclick={logToggle.run}
 	/>
 </li>

@@ -103,6 +103,14 @@ export class TaskStore {
 		});
 	}
 
+	unlog(id: number): Promise<Task | null> {
+		return this.#run(async () => {
+			const { task, affected } = await this.#api.unlogTask(id);
+			this.upsertMany([task, ...affected]);
+			return task;
+		});
+	}
+
 	/** History is read-through (not cached); errors propagate to the caller's await block. */
 	history(id: number): Promise<TaskHistory> {
 		return this.#api.getHistory(id);

@@ -11,6 +11,7 @@
 	import { formatDayLong, formatTimestamp } from '$lib/format';
 	import { getAppContext } from '$lib/stores/context';
 	import FormError from './FormError.svelte';
+	import { logAction } from './log-action';
 	import TaskForm from './TaskForm.svelte';
 	import TaskHistory from './TaskHistory.svelte';
 	import {
@@ -53,6 +54,17 @@
 		const n = preview.shifted === 1 ? '1 later task' : `${preview.shifted} later tasks`;
 		return `${n} on this day ${shiftLater ? 'will shift' : 'would shift'} by ${formatDuration(preview.delta)}`;
 	});
+
+	const logToggle = $derived(logAction(task, { tasks, dialogs }));
+
+	/** Log opens the log dialog; Unlog applies in place and the modal stays open. */
+	async function toggleLog() {
+		pending = true;
+		error = null;
+		const result = await logToggle.run();
+		pending = false;
+		if (result === null) error = tasks.error;
+	}
 
 	/** Save; a time change whose shifted tasks would collide asks first (`overlap` = the answer). */
 	async function save(d: TaskDraft, overlap?: OverlapPolicy) {
@@ -142,7 +154,7 @@
 	<FormError message={error} />
 
 	<div class="mt-6 border-t border-(--edge-fine) pt-5">
-		<TaskHistory taskId={task.id} />
+		<TaskHistory taskId={task.id} version={Date.parse(task.updatedAt)} />
 	</div>
 
 	{#snippet footer()}
@@ -150,13 +162,8 @@
 			<Icon name="trash" size="sm" />{confirmingDelete ? 'Confirm delete' : 'Delete'}
 		</Button>
 		<div class="ml-auto flex gap-2">
-			<Button
-				size="sm"
-				variant="secondary"
-				onclick={() => dialogs.openLog(task.id)}
-				disabled={pending}
-			>
-				<Icon name="log" size="sm" />Log
+			<Button size="sm" variant="secondary" onclick={toggleLog} disabled={pending}>
+				<Icon name={logToggle.icon} size="sm" />{logToggle.label}
 			</Button>
 			<Button size="sm" variant="ghost" onclick={dialogs.closeAll}>Cancel</Button>
 			<Button size="sm" variant="primary" type="submit" form={formId} disabled={pending}

@@ -42,7 +42,9 @@
 								{#each row.changes as change (change)}
 									<p class="truncate text-small text-body">{change}</p>
 								{:else}
-									<p class="text-small text-muted">Logged without changes</p>
+									<p class="text-small text-muted">
+										{row.unlog ? 'Marked as not done' : 'Logged without changes'}
+									</p>
 								{/each}
 								{#if row.note}
 									<p class="text-small text-muted">“{row.note}”</p>

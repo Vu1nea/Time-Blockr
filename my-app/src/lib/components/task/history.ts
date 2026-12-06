@@ -9,7 +9,16 @@ export type HistoryRow =
 			from: [Minutes, Minutes];
 			to: [Minutes, Minutes];
 	  }
-	| { kind: 'log'; key: string; at: string; label: string; changes: string[]; note: string };
+	| {
+			kind: 'log';
+			key: string;
+			at: string;
+			label: string;
+			/** Unlog rows carry no changes and need no "without changes" placeholder. */
+			unlog: boolean;
+			changes: string[];
+			note: string;
+	  };
 
 const show = (v: unknown) => (v === '' || v === null || v === undefined ? '—' : String(v));
 
@@ -28,7 +37,8 @@ export function historyRows(h: TaskHistory): HistoryRow[] {
 			kind: 'log',
 			key: `l${l.id}`,
 			at: l.loggedAt,
-			label: 'Logged',
+			label: l.action === 'unlog' ? 'Unlogged' : 'Logged',
+			unlog: l.action === 'unlog',
 			changes: Object.entries(l.changes).map(
 				([field, { from, to }]) => `${field}: ${show(from)} → ${show(to)}`
 			),
