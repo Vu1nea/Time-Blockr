@@ -8,8 +8,11 @@
 		anchor,
 		onclose,
 		label,
+		borderless = false,
 		children
 	}: {
+		/** Hide the panel's outline. */
+		borderless?: boolean;
 		/** Element the popover is anchored to. */
 		anchor: HTMLElement;
 		onclose: () => void;
@@ -56,7 +59,7 @@
 	tabindex="-1"
 	use:focusTrap={{ onescape: onclose }}
 	transition:fade={{ duration: 100 }}
-	class="fixed z-(--z-popover) w-(--popover-width) max-w-[calc(100vw-1rem)] surface-panel p-4 shadow-(--shadow-overlay)"
+	class="fixed z-(--z-popover) w-(--popover-width) max-w-[calc(100vw-1rem)] surface-panel p-4 shadow-(--shadow-overlay) {borderless ? 'border-transparent' : ''}"
 	style:top="{position.top}px"
 	style:left="{position.left}px"
 >
