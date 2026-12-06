@@ -63,6 +63,22 @@ export function draftTimes(draft: Pick<TaskDraft, 'start' | 'end'>): {
 	return { startMin: parseClock(draft.start), endMin: parseClock(draft.end, { endOfDay: true }) };
 }
 
+/**
+ * End text after the start moved from `previousStart` to `draft.start`, keeping the block's length
+ * (9:00–10:30 with start -> 10:00 gives 11:30). Clamped to end of day. Returns `draft.end`
+ * unchanged when any time is unparseable or the old block had no positive length.
+ */
+export function endKeepingDuration(
+	draft: Pick<TaskDraft, 'start' | 'end'>,
+	previousStart: string
+): string {
+	const { startMin, endMin } = draftTimes(draft);
+	const prevStartMin = parseClock(previousStart);
+	const duration = endMin - prevStartMin;
+	if ([startMin, endMin, prevStartMin].some(Number.isNaN) || duration <= 0) return draft.end;
+	return formatClock(Math.min(startMin + duration, MINUTES_PER_DAY));
+}
+
 export function validateDraft(draft: TaskDraft, fields: readonly DraftField[]): DraftErrors {
 	const errors: DraftErrors = {};
 	if (!draft.title.trim()) errors.title = 'Give the block a title';

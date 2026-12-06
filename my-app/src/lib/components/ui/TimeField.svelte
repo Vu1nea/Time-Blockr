@@ -16,7 +16,8 @@
 		error,
 		disabled = false,
 		after,
-		endOfDay = false
+		endOfDay = false,
+		onchange
 	}: {
 		id: string;
 		label: string;
@@ -27,6 +28,8 @@
 		after?: Minutes;
 		/** Read "12:00 AM" as the end of the day (24:00). */
 		endOfDay?: boolean;
+		/** Committed change (pick, Enter, blur), with the previous committed text. */
+		onchange?: (value: string, previous: string) => void;
 	} = $props();
 
 	const options = $derived(timeOptions({ after }));
@@ -44,6 +47,7 @@
 			{id}
 			{options}
 			{normalize}
+			{onchange}
 			{describedBy}
 			{invalid}
 			{disabled}
