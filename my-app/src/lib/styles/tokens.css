@@ -31,6 +31,7 @@
 	--color-proof-lilac: #ece3ff;
 	--color-danger: #eb5757;
 	--color-now: #eb5757;
+	--color-attention: #f2b84b;
 
 	/* Category colors — keys match CATEGORY_COLORS in domain/task.ts */
 	--color-cat-slate: #8a8f98;
