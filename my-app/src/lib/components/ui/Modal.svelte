@@ -9,6 +9,7 @@
 		onclose,
 		title,
 		eyebrow,
+		bordered = true,
 		children,
 		footer
 	}: {
@@ -18,6 +19,8 @@
 		title: string;
 		/** Optional snippet above the title (e.g. figure caption). */
 		eyebrow?: Snippet;
+		/** Draw the panel's outer edge (DESIGN.md instrument panel). */
+		bordered?: boolean;
 		children: Snippet;
 		footer?: Snippet;
 	} = $props();
@@ -39,7 +42,9 @@
 			tabindex="-1"
 			use:focusTrap={{ onescape: onclose }}
 			transition:scale={{ start: 0.98, duration: 160 }}
-			class="flex max-h-[calc(100dvh-2rem)] w-full max-w-(--modal-width) flex-col surface-panel shadow-(--shadow-overlay)"
+			class="flex max-h-[calc(100dvh-2rem)] w-full max-w-(--modal-width) flex-col surface-panel shadow-(--shadow-overlay) {bordered
+				? ''
+				: 'border-transparent'}"
 		>
 			<header
 				class="flex items-start justify-between gap-4 border-b border-(--edge-fine) px-6 pt-5 pb-4"
