@@ -11,19 +11,15 @@ import type {
 	TaskHistory,
 	UpdateTaskInput
 } from '$lib/domain/task';
+import { StoreBase } from './store-base.svelte';
 
-function messageOf(err: unknown): string {
-	return err instanceof Error ? err.message : 'Something went wrong';
-}
+/** Called after every successful mutation with the days whose tasks changed (before and after). */
+export type TaskMutationListener = (days: IsoDay[]) => void;
 
-export class TaskStore {
+export class TaskStore extends StoreBase {
 	readonly #api: ApiClient;
 	readonly #tasks = new SvelteMap<number, Task>();
-	#loadToken = 0;
-
-	loading = $state(false);
-	/** Last error message, shown unobtrusively; cleared by the next successful call or `dismissError`. */
-	error = $state<string | null>(null);
+	readonly #listeners = new Set<TaskMutationListener>();
 
 	/** Tasks grouped by day, each list sorted by start time. */
 	readonly byDay = $derived.by(() => {
@@ -35,6 +31,7 @@ export class TaskStore {
 	});
 
 	constructor(api: ApiClient) {
+		super();
 		this.#api = api;
 	}
 
@@ -50,64 +47,57 @@ export class TaskStore {
 		for (const t of tasks) this.#tasks.set(t.id, t);
 	}
 
-	dismissError(): void {
-		this.error = null;
+	/** Subscribe to successful mutations (e.g. to refresh day-level state). Returns an unsubscribe. */
+	onMutate(listener: TaskMutationListener): () => void {
+		this.#listeners.add(listener);
+		return () => this.#listeners.delete(listener);
 	}
 
 	/** Replace the cache with tasks in [from, to]. Stale responses from superseded loads are ignored. */
-	async load(from: IsoDay, to: IsoDay): Promise<void> {
-		const token = ++this.#loadToken;
-		this.loading = true;
-		try {
-			const tasks = await this.#api.listTasks(from, to);
-			if (token !== this.#loadToken) return;
-			this.#tasks.clear();
-			this.upsertMany(tasks);
-			this.error = null;
-		} catch (err) {
-			if (token === this.#loadToken) this.error = messageOf(err);
-		} finally {
-			if (token === this.#loadToken) this.loading = false;
-		}
+	load(from: IsoDay, to: IsoDay): Promise<void> {
+		return this.loadLatest(
+			() => this.#api.listTasks(from, to),
+			(tasks) => {
+				this.#tasks.clear();
+				this.upsertMany(tasks);
+			}
+		);
 	}
 
 	create(input: NewTaskInput): Promise<Task | null> {
-		return this.#run(async () => {
+		return this.#mutate(async () => {
 			const task = await this.#api.createTask(input);
-			this.upsertMany([task]);
-			return task;
+			return { task, days: this.#commit([task]) };
 		});
 	}
 
 	update(id: number, input: UpdateTaskInput): Promise<Task | null> {
-		return this.#run(async () => {
+		return this.#mutate(async () => {
 			const { task, affected } = await this.#api.updateTask(id, input);
-			this.upsertMany([task, ...affected]);
-			return task;
+			return { task, days: this.#commit([task, ...affected]) };
 		});
 	}
 
 	remove(id: number): Promise<boolean | null> {
-		return this.#run(async () => {
+		return this.#mutate(async () => {
 			await this.#api.deleteTask(id);
+			const day = this.#tasks.get(id)?.day;
 			this.#tasks.delete(id);
-			return true;
+			return { task: true, days: day ? [day] : [] };
 		});
 	}
 
 	log(id: number, input: LogTaskInput): Promise<Task | null> {
-		return this.#run(async () => {
+		return this.#mutate(async () => {
 			const { task, affected } = await this.#api.logTask(id, input);
-			this.upsertMany([task, ...affected]);
-			return task;
+			return { task, days: this.#commit([task, ...affected]) };
 		});
 	}
 
 	unlog(id: number): Promise<Task | null> {
-		return this.#run(async () => {
+		return this.#mutate(async () => {
 			const { task, affected } = await this.#api.unlogTask(id);
-			this.upsertMany([task, ...affected]);
-			return task;
+			return { task, days: this.#commit([task, ...affected]) };
 		});
 	}
 
@@ -116,15 +106,23 @@ export class TaskStore {
 		return this.#api.getHistory(id);
 	}
 
-	/** Run a mutation, recording any error; resolves to null on failure. */
-	async #run<T>(fn: () => Promise<T>): Promise<T | null> {
-		try {
-			const result = await fn();
-			this.error = null;
-			return result;
-		} catch (err) {
-			this.error = messageOf(err);
-			return null;
+	/** Upsert tasks; returns every day they were on before or are on now. */
+	#commit(tasks: readonly Task[]): IsoDay[] {
+		const days = new Set<IsoDay>();
+		for (const t of tasks) {
+			const previous = this.#tasks.get(t.id);
+			if (previous) days.add(previous.day);
+			days.add(t.day);
 		}
+		this.upsertMany(tasks);
+		return [...days];
+	}
+
+	/** Run a mutation via `run`, then tell listeners which days changed. */
+	async #mutate<T>(fn: () => Promise<{ task: T; days: IsoDay[] }>): Promise<T | null> {
+		const result = await this.run(fn);
+		if (!result) return null;
+		for (const listener of this.#listeners) listener(result.days);
+		return result.task;
 	}
 }
