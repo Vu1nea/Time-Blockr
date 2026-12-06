@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Task } from '$lib/domain/task';
 import {
 	draftTimes,
+	endKeepingDuration,
 	diffContent,
 	diffDraft,
 	draftFromTask,
@@ -116,5 +117,23 @@ describe('previewCascade', () => {
 		expect(previewCascade(edited, others, 600)).toBeNull();
 		expect(previewCascade(edited, [edited], 630)).toBeNull();
 		expect(previewCascade(edited, others, NaN)).toBeNull();
+	});
+});
+
+describe('endKeepingDuration', () => {
+	it('moves the end with the start, keeping the length', () => {
+		expect(endKeepingDuration({ start: '10:00 AM', end: '10:00 AM' }, '9:00 AM')).toBe('11:00 AM');
+		expect(endKeepingDuration({ start: '8:15 AM', end: '10:30 AM' }, '9:00 AM')).toBe('9:45 AM');
+	});
+	it('handles typed 24h text and an end-of-day end', () => {
+		expect(endKeepingDuration({ start: '21:00', end: '12:00 AM' }, '11:00 PM')).toBe('10:00 PM');
+	});
+	it('clamps at the end of the day', () => {
+		expect(endKeepingDuration({ start: '11:30 PM', end: '11:00 PM' }, '9:00 PM')).toBe('12:00 AM');
+	});
+	it('leaves the end alone when it cannot tell the length', () => {
+		expect(endKeepingDuration({ start: '10:00 AM', end: 'later' }, '9:00 AM')).toBe('later');
+		expect(endKeepingDuration({ start: 'soon', end: '10:00 AM' }, '9:00 AM')).toBe('10:00 AM');
+		expect(endKeepingDuration({ start: '10:00 AM', end: '8:00 AM' }, '9:00 AM')).toBe('8:00 AM');
 	});
 });
