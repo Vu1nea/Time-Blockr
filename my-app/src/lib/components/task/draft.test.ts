@@ -9,7 +9,7 @@ import {
 	draftToNewTask,
 	emptyDraft,
 	isValid,
-	previewCascade,
+	planDraftSchedule,
 	validateDraft
 } from './draft';
 
@@ -101,22 +101,38 @@ describe('diffing', () => {
 	});
 });
 
-describe('previewCascade', () => {
+describe('planDraftSchedule', () => {
 	const edited = task();
-	const others = [
+	const day = [
 		edited,
-		task({ id: 2, startMin: 600, endMin: 660 }),
-		task({ id: 3, startMin: 700, endMin: 760 }),
-		task({ id: 4, startMin: 480, endMin: 530 })
+		task({ id: 2, title: 'Next', startMin: 600, endMin: 660 }),
+		task({ id: 3, title: 'Fixed', startMin: 480, endMin: 530 })
 	];
-	it('counts later tasks and reports the end delta', () => {
-		expect(previewCascade(edited, others, 630)).toEqual({ delta: 30, count: 2 });
-		expect(previewCascade(edited, others, 570)).toEqual({ delta: -30, count: 2 });
+	const keep = { shiftLater: true, overlap: 'keep' } as const;
+	const at = (start: string, end: string) => ({ ...draftFromTask(edited), start, end });
+
+	it('previews shifted tasks and the delta', () => {
+		expect(planDraftSchedule(edited, day, at('9:00 AM', '10:30 AM'), keep)).toMatchObject({
+			delta: 30,
+			shifted: 1,
+			collisions: []
+		});
 	});
-	it('returns null when end is unchanged or nothing follows', () => {
-		expect(previewCascade(edited, others, 600)).toBeNull();
-		expect(previewCascade(edited, [edited], 630)).toBeNull();
-		expect(previewCascade(edited, others, NaN)).toBeNull();
+	it('flags a shifted task landing on one that stays put', () => {
+		// End 10:00 -> 7:50 (-130m): "Next" 10:00-11:00 shifts to 7:50-8:50, onto "Fixed" 8:00-8:50.
+		const plan = planDraftSchedule(edited, day, at('7:00 AM', '7:50 AM'), keep);
+		expect(plan?.collisions).toEqual([{ taskId: 2, withTaskId: 3 }]);
+	});
+	it('works when the edited task is not among the day tasks (day changed)', () => {
+		const other = [task({ id: 5, startMin: 600, endMin: 660, day: '2026-12-08' })];
+		expect(planDraftSchedule(edited, other, at('9:00 AM', '10:30 AM'), keep)).toMatchObject({
+			shifted: 1
+		});
+	});
+	it('returns null when times are unchanged or invalid', () => {
+		expect(planDraftSchedule(edited, day, at('9:00 AM', '10:00 AM'), keep)).toBeNull();
+		expect(planDraftSchedule(edited, day, at('9:00 AM', 'soon'), keep)).toBeNull();
+		expect(planDraftSchedule(edited, day, at('11:00 AM', '10:00 AM'), keep)).toBeNull();
 	});
 });
 

@@ -8,7 +8,7 @@ import type {
 	NewTaskInput,
 	Task,
 	TaskHistory,
-	TaskPatch
+	UpdateTaskInput
 } from '$lib/domain/task';
 
 export class ApiError extends Error {
@@ -53,8 +53,8 @@ export function createApiClient(
 		listTasks: (from: IsoDay, to: IsoDay) =>
 			request<Task[]>('GET', `/tasks?${new URLSearchParams({ from, to })}`),
 		createTask: (input: NewTaskInput) => request<Task>('POST', '/tasks', input),
-		updateTask: (id: number, patch: TaskPatch) =>
-			request<MutationResult>('PATCH', `/tasks/${id}`, patch),
+		updateTask: (id: number, input: UpdateTaskInput) =>
+			request<MutationResult>('PATCH', `/tasks/${id}`, input),
 		deleteTask: (id: number) => request<{ ok: true }>('DELETE', `/tasks/${id}`),
 		logTask: (id: number, input: LogTaskInput) =>
 			request<MutationResult>('POST', `/tasks/${id}/log`, input),

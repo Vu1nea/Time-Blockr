@@ -12,6 +12,7 @@ import type {
 	TaskContentPatch,
 	TaskPatch
 } from '$lib/domain/task';
+import { planSchedule, type SchedulePlan, type ScheduleOptions } from '$lib/domain/schedule';
 import { formatClock, isIsoDay, parseClock } from '$lib/domain/time';
 import { MINUTES_PER_DAY } from '$lib/components/calendar/layout';
 
@@ -127,27 +128,20 @@ export function diffDraft(task: Task, draft: TaskDraft): TaskPatch {
 	return patch;
 }
 
-export interface CascadePreview {
-	/** Minutes later tasks will move (new end - old end). */
-	delta: number;
-	/** Number of other tasks on the task's day that would move. */
-	count: number;
-}
-
 /**
- * Client-side preview of the server's cascade rule (CONTRACT.md): tasks on the same day starting at or
- * after the old end shift by `newEnd - oldEnd`. Returns null when nothing would move.
+ * Preview of what saving `draft` would do to the schedule, using the same planner as the server.
+ * `dayTasks` are the tasks of the draft's day (the edited task may or may not be among them).
+ * Returns null when the times are unchanged or not yet valid.
  */
-export function previewCascade(
+export function planDraftSchedule(
 	task: Task,
-	sameDayTasks: readonly Task[],
-	newEndMin: Minutes
-): CascadePreview | null {
-	if (Number.isNaN(newEndMin)) return null;
-	const delta = newEndMin - task.endMin;
-	if (delta === 0) return null;
-	const count = sameDayTasks.filter(
-		(t) => t.id !== task.id && t.day === task.day && t.startMin >= task.endMin
-	).length;
-	return count > 0 ? { delta, count } : null;
+	dayTasks: readonly Task[],
+	draft: TaskDraft,
+	options: ScheduleOptions
+): SchedulePlan | null {
+	const { startMin, endMin } = draftTimes(draft);
+	if (Number.isNaN(startMin) || Number.isNaN(endMin) || endMin <= startMin) return null;
+	if (startMin === task.startMin && endMin === task.endMin) return null;
+	const others = dayTasks.filter((t) => t.id !== task.id);
+	return planSchedule([...others, task], task.id, startMin, endMin, options);
 }
