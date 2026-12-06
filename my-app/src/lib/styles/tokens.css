@@ -1,8 +1,11 @@
 /*
  * Design tokens — single source of truth for every visual value (see ../../../../DESIGN.md).
  * Components MUST reference these (via Tailwind theme utilities or var()) instead of raw values.
+ *
+ * `static`: emit every variable even when no utility references it, because category colors
+ * (and other tokens) are resolved at runtime via var() from component props.
  */
-@theme {
+@theme static {
 	/* Neutral surfaces */
 	--color-canvas: #08090a;
 	--color-deep-frame: #090a0b;
@@ -20,12 +23,14 @@
 	--color-muted: #8a8f98;
 	--color-faint: #62666d;
 	--color-button: #e5e5e6;
+	--color-button-hover: #ffffff;
 
 	/* Accent (sparing) */
 	--color-proof-lime: #e4f222;
 	--color-proof-blue: #d1e6ff;
 	--color-proof-lilac: #ece3ff;
 	--color-danger: #eb5757;
+	--color-now: #eb5757;
 
 	/* Category colors — keys match CATEGORY_COLORS in domain/task.ts */
 	--color-cat-slate: #8a8f98;
@@ -37,11 +42,14 @@
 	--color-cat-teal: #4cc9b0;
 
 	/* Typography */
-	--font-sans: 'Inter Variable', 'SF Pro Display', -apple-system, system-ui, 'Segoe UI', Roboto, sans-serif;
+	--font-sans:
+		'Inter Variable', 'SF Pro Display', -apple-system, system-ui, 'Segoe UI', Roboto, sans-serif;
 	--font-mono: 'Berkeley Mono', 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 
 	--text-figure: 12px;
 	--text-figure--line-height: 1.4;
+	--text-action: 16px;
+	--text-action--line-height: 1;
 	--text-small: 13px;
 	--text-small--line-height: 1.5;
 	--text-small--letter-spacing: -0.01em;
@@ -58,6 +66,9 @@
 	--font-weight-normal: 400;
 	--font-weight-medium: 510;
 
+	/* Layout (DESIGN.md wide-container) */
+	--container-shell: 1436px;
+
 	/* Radius */
 	--radius-pill: 9999px;
 	--radius-panel: 12px;
@@ -66,9 +77,11 @@
 
 	/* Depth */
 	--shadow-floating: rgba(0, 0, 0, 0.25) 0px 2px 32px 0px;
+	--shadow-overlay: rgba(0, 0, 0, 0.5) 0px 8px 48px 0px;
 	--shadow-secondary:
-		rgba(255, 255, 255, 0.03) 0px 0px 0px 1px inset, rgba(255, 255, 255, 0.04) 0px 1px 0px 0px inset,
-		rgba(0, 0, 0, 0.6) 0px 0px 0px 1px, rgba(0, 0, 0, 0.1) 0px 4px 4px 0px;
+		rgba(255, 255, 255, 0.03) 0px 0px 0px 1px inset,
+		rgba(255, 255, 255, 0.04) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.6) 0px 0px 0px 1px,
+		rgba(0, 0, 0, 0.1) 0px 4px 4px 0px;
 }
 
 :root {
@@ -78,14 +91,55 @@
 	--wash-soft: rgba(255, 255, 255, 0.05);
 	--light-field: radial-gradient(circle, rgba(255, 255, 255, 0.04) 0%, rgba(0, 0, 0, 0) 50%);
 
+	--shell-pad-x: 46px;
+	--shell-pad-x-sm: 24px;
+
 	/* Calendar geometry */
 	--cal-hour-height: 48px;
 	--cal-gutter-width: 64px;
 	--cal-header-height: 56px;
+	--cal-day-min-width: 104px;
+	--cal-columns: var(--cal-gutter-width) repeat(7, minmax(var(--cal-day-min-width), 1fr));
+
+	--cal-block-inset: 2px;
+	--cal-block-min-height: 18px;
+	--cal-accent-width: 3px;
+	--cal-scroll-to-hour: 7;
+
+	/* Category tint recipe: block fill = color-mix(category, transparent) */
+	--tint-cat: 14%;
+	--tint-cat-hover: 22%;
+	--opacity-logged: 0.55;
+	--opacity-disabled: 0.4;
 
 	/* Control sizes */
 	--control-h: 44px;
 	--control-h-sm: 32px;
+	--control-h-xs: 24px;
+	--control-h-input: 36px;
+	--control-pad-x: 20px;
+	--control-pad-x-sm: 12px;
+	--control-pad-x-input: 12px;
+	--swatch-size: 22px;
+	--toggle-w: 32px;
+	--toggle-h: 18px;
+	--icon-size: 16px;
+	--icon-size-sm: 14px;
+	--press-scale: 0.97;
+
+	/* Overlays */
+	--overlay-backdrop: rgba(8, 9, 10, 0.72);
+	--overlay-blur: 4px;
+	--popover-width: 340px;
+	--modal-width: 560px;
+	--overlay-gap: 8px;
+	--z-sticky: 10;
+	--z-sticky-header: 11;
+	--z-block: 2;
+	--z-now: 3;
+	--z-popover: 50;
+	--z-modal: 60;
+	--z-toast: 70;
 
 	/* Motion */
 	--ease-out: cubic-bezier(0.16, 1, 0.3, 1);

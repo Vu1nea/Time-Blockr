@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import '../lib/styles/tokens.css';
+@import '../lib/styles/controls.css';
 
 @layer base {
 	html,
@@ -10,10 +11,20 @@
 		font-feature-settings: 'cv01', 'ss03';
 		font-size: var(--text-body);
 		-webkit-font-smoothing: antialiased;
+		color-scheme: dark;
 	}
 
 	:focus-visible {
 		outline: 1px solid var(--color-heading);
 		outline-offset: 2px;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		*,
+		*::before,
+		*::after {
+			transition-duration: 0ms !important;
+			animation-duration: 0ms !important;
+		}
 	}
 }

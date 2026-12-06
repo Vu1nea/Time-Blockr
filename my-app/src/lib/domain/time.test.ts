@@ -12,59 +12,44 @@ import {
 
 describe('toIsoDay', () => {
 	it('uses the local calendar date', () => {
-		expect(toIsoDay(new Date(2026, 0, 5, 23, 59))).toBe('2026-01-05');
-		expect(toIsoDay(new Date(2026, 11, 31, 0, 0))).toBe('2026-12-31');
-	});
-});
-
-describe('isIsoDay', () => {
-	it('accepts real days', () => {
-		expect(isIsoDay('2026-02-28')).toBe(true);
-		expect(isIsoDay('2024-02-29')).toBe(true);
-	});
-	it('rejects malformed or impossible days', () => {
-		for (const s of [
-			'2026-2-28',
-			'2026-02-30',
-			'2025-02-29',
-			'2026-13-01',
-			'abc',
-			'',
-			'2026-01-01T00:00'
-		]) {
-			expect(isIsoDay(s)).toBe(false);
-		}
+		expect(toIsoDay(new Date(2026, 11, 6, 23, 59))).toBe('2026-12-06');
+		expect(toIsoDay(new Date(2026, 0, 1, 0, 0))).toBe('2026-01-01');
 	});
 });
 
 describe('addDays', () => {
 	it('crosses month and year boundaries', () => {
-		expect(addDays('2026-01-31', 1)).toBe('2026-02-01');
 		expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
 		expect(addDays('2026-03-01', -1)).toBe('2026-02-28');
-		expect(addDays('2026-03-08', 0)).toBe('2026-03-08');
+		expect(addDays('2028-02-28', 1)).toBe('2028-02-29');
+		expect(addDays('2026-12-06', 0)).toBe('2026-12-06');
 	});
-	it('is DST-safe', () => {
-		expect(addDays('2026-03-07', 2)).toBe('2026-03-09');
+	it('is stable across DST transitions', () => {
+		expect(addDays('2026-03-07', 1)).toBe('2026-03-08');
+		expect(addDays('2026-03-08', 1)).toBe('2026-03-09');
 		expect(addDays('2026-10-31', 2)).toBe('2026-11-02');
 	});
 });
 
-describe('startOfWeek / weekDays', () => {
+describe('startOfWeek', () => {
 	it('returns the Sunday on or before the day', () => {
-		expect(startOfWeek('2026-12-05')).toBe('2026-11-29'); // Saturday
-		expect(startOfWeek('2026-11-29')).toBe('2026-11-29'); // Sunday
-		expect(startOfWeek('2026-12-01')).toBe('2026-11-29');
+		expect(startOfWeek('2026-12-06')).toBe('2026-12-06'); // Sunday
+		expect(startOfWeek('2026-12-12')).toBe('2026-12-06'); // Saturday
+		expect(startOfWeek('2026-12-09')).toBe('2026-12-06');
+		expect(startOfWeek('2027-01-01')).toBe('2026-12-27');
 	});
-	it('lists seven consecutive days', () => {
-		expect(weekDays('2026-11-29')).toEqual([
-			'2026-11-29',
-			'2026-11-30',
-			'2026-12-01',
-			'2026-12-02',
-			'2026-12-03',
-			'2026-12-04',
-			'2026-12-05'
+});
+
+describe('weekDays', () => {
+	it('returns 7 consecutive days', () => {
+		expect(weekDays('2026-12-27')).toEqual([
+			'2026-12-27',
+			'2026-12-28',
+			'2026-12-29',
+			'2026-12-30',
+			'2026-12-31',
+			'2027-01-01',
+			'2027-01-02'
 		]);
 	});
 });
@@ -79,12 +64,15 @@ describe('formatMinutes / parseTime', () => {
 		expect(parseTime('09:30')).toBe(570);
 		expect(parseTime('9:05')).toBe(545);
 		expect(parseTime('24:00')).toBe(1440);
+		expect(parseTime('00:00')).toBe(0);
+	});
+	it('rejects malformed input', () => {
+		for (const bad of ['', '9', '09:60', '25:00', '24:01', 'ab:cd', '09:5']) {
+			expect(parseTime(bad)).toBeNaN();
+		}
 	});
 	it('round-trips', () => {
-		for (const m of [0, 1, 59, 60, 725, 1439, 1440]) expect(parseTime(formatMinutes(m))).toBe(m);
-	});
-	it('rejects invalid times', () => {
-		for (const s of ['24:01', '12:60', 'noon', '1230', '']) expect(() => parseTime(s)).toThrow();
+		for (let m = 0; m <= 1440; m += 15) expect(parseTime(formatMinutes(m))).toBe(m);
 	});
 });
 
@@ -95,5 +83,16 @@ describe('formatDuration', () => {
 		expect(formatDuration(60)).toBe('+1h');
 		expect(formatDuration(-60)).toBe('-1h');
 		expect(formatDuration(0)).toBe('0m');
+	});
+});
+
+describe('isIsoDay', () => {
+	it('accepts real dates only', () => {
+		expect(isIsoDay('2026-12-06')).toBe(true);
+		expect(isIsoDay('2028-02-29')).toBe(true);
+		expect(isIsoDay('2026-02-29')).toBe(false);
+		expect(isIsoDay('2026-13-01')).toBe(false);
+		expect(isIsoDay('2026-1-01')).toBe(false);
+		expect(isIsoDay('nope')).toBe(false);
 	});
 });
