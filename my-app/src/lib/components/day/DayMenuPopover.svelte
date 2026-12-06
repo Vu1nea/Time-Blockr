@@ -37,7 +37,7 @@
 		<FigureLabel>{formatDayLong(request.day)}</FigureLabel>
 	</div>
 	<p class="flex items-center gap-1.5 text-small text-body">
-		<span class="text-ready"><Icon name="ready" size="sm" /></span>
+		<span class="text-ready"><Icon name="rocket" size="sm" /></span>
 		{#if plan.readyAt}
 			Ready since <time datetime={plan.readyAt}>{formatTimeOn(plan.readyAt, request.day)}</time>
 		{:else}
