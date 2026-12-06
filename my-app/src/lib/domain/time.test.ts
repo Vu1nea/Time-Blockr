@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
 	addDays,
+	formatClock,
 	formatDuration,
 	formatMinutes,
+	parseClock,
 	isIsoDay,
 	parseTime,
 	startOfWeek,
@@ -94,5 +96,50 @@ describe('isIsoDay', () => {
 		expect(isIsoDay('2026-13-01')).toBe(false);
 		expect(isIsoDay('2026-1-01')).toBe(false);
 		expect(isIsoDay('nope')).toBe(false);
+	});
+});
+
+describe('parseClock', () => {
+	it.each([
+		['9', 540],
+		['9a', 540],
+		['9 AM', 540],
+		['9:30 pm', 1290],
+		['930pm', 1290],
+		['9.30p.m.', 1290],
+		['12am', 0],
+		['12:15 AM', 15],
+		['12pm', 720],
+		['12:45 PM', 765],
+		['21:30', 1290],
+		['0:00', 0],
+		['24:00', 1440]
+	])('%s -> %i', (input, expected) => {
+		expect(parseClock(input)).toBe(expected);
+	});
+
+	it.each(['', 'abc', '13pm', '0am', '9:60', '25:00', '24:30', '9:3'])('rejects %j', (input) => {
+		expect(parseClock(input)).toBeNaN();
+	});
+
+	it('reads midnight as end of day when asked', () => {
+		expect(parseClock('12:00 AM', { endOfDay: true })).toBe(1440);
+		expect(parseClock('12:00 AM')).toBe(0);
+	});
+});
+
+describe('formatClock', () => {
+	it.each([
+		[0, '12:00 AM'],
+		[570, '9:30 AM'],
+		[720, '12:00 PM'],
+		[1290, '9:30 PM'],
+		[1440, '12:00 AM']
+	])('%i -> %s', (input, expected) => {
+		expect(formatClock(input)).toBe(expected);
+	});
+
+	it('round-trips through parseClock', () => {
+		for (let m = 0; m < 1440; m += 5) expect(parseClock(formatClock(m))).toBe(m);
 	});
 });

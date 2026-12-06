@@ -78,3 +78,39 @@ export function isIsoDay(s: string): boolean {
 	const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
 	return fromUtcDate(d) === s;
 }
+
+const CLOCK_RE = /^(\d{1,2})(?:[:.]?(\d{2}))?\s*(?:([ap])\.?\s*(?:m\.?)?)?$/i;
+
+export interface ParseClockOptions {
+	/** Read midnight ("12:00 AM", "0:00") as 24:00 — for end-of-block inputs. */
+	endOfDay?: boolean;
+}
+
+/**
+ * Lenient 12h/24h clock parser for typed input. Accepts "9", "9a", "9:30 pm", "930pm", "12am",
+ * "21:30", "24:00". Returns NaN for anything else.
+ */
+export function parseClock(text: string, { endOfDay = false }: ParseClockOptions = {}): Minutes {
+	const m = CLOCK_RE.exec(text.trim());
+	if (!m) return NaN;
+	let h = Number(m[1]);
+	const min = m[2] === undefined ? 0 : Number(m[2]);
+	const meridiem = m[3]?.toLowerCase();
+	if (min > 59) return NaN;
+	if (meridiem) {
+		if (h < 1 || h > 12) return NaN;
+		h = (h % 12) + (meridiem === 'p' ? 12 : 0);
+	} else if (h > 24 || (h === 24 && min !== 0)) {
+		return NaN;
+	}
+	const total = h * 60 + min;
+	return endOfDay && total === 0 ? 1440 : total;
+}
+
+/** 12-hour clock: 570 -> "9:30 AM", 0 and 1440 -> "12:00 AM", 720 -> "12:00 PM". */
+export function formatClock(min: Minutes): string {
+	const m = ((Math.round(min) % 1440) + 1440) % 1440;
+	const h24 = Math.floor(m / 60);
+	const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+	return `${h12}:${pad2(m % 60)} ${h24 < 12 ? 'AM' : 'PM'}`;
+}
