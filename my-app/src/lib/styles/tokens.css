@@ -136,7 +136,9 @@
 	--press-scale: 0.97;
 
 	/* Overlays */
-	--overlay-backdrop: rgba(8, 9, 10, 0.72);
+	/* Opaque enough to need no blur: a full-screen backdrop-filter repaints every scroll frame
+	   without GPU compositing (e.g. Brave), dropping modal scrolling to ~24 fps. */
+	--overlay-backdrop: rgba(8, 9, 10, 0.82);
 	--overlay-blur: 4px;
 	--popover-width: 340px;
 	--modal-width: 560px;

@@ -28,7 +28,7 @@
 
 {#if open}
 	<div
-		class="fixed inset-0 z-(--z-modal) grid place-items-center overflow-y-auto overscroll-contain bg-(--overlay-backdrop) p-4 backdrop-blur-[var(--overlay-blur)]"
+		class="fixed inset-0 z-(--z-modal) grid place-items-center overflow-y-auto overscroll-contain bg-(--overlay-backdrop) p-4"
 		transition:fade={{ duration: 120 }}
 		onpointerdown={(e) => e.target === e.currentTarget && onclose()}
 		role="presentation"
