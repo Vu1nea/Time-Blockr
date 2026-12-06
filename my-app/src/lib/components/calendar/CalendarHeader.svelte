@@ -36,7 +36,7 @@
 		{/if}
 		{#if overdue}
 			<Notice
-				tone="attention"
+				tone="danger"
 				message={overdue.message}
 				actionLabel={overdue.actionLabel}
 				onclick={() => calendar.goToDay(overdue.target)}
