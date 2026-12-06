@@ -20,12 +20,14 @@
 	--color-muted: #8a8f98;
 	--color-faint: #62666d;
 	--color-button: #e5e5e6;
+	--color-button-hover: #ffffff;
 
 	/* Accent (sparing) */
 	--color-proof-lime: #e4f222;
 	--color-proof-blue: #d1e6ff;
 	--color-proof-lilac: #ece3ff;
 	--color-danger: #eb5757;
+	--color-now: #eb5757;
 
 	/* Category colors — keys match CATEGORY_COLORS in domain/task.ts */
 	--color-cat-slate: #8a8f98;
@@ -42,6 +44,8 @@
 
 	--text-figure: 12px;
 	--text-figure--line-height: 1.4;
+	--text-button: 16px;
+	--text-button--line-height: 1;
 	--text-small: 13px;
 	--text-small--line-height: 1.5;
 	--text-small--letter-spacing: -0.01em;
@@ -66,6 +70,7 @@
 
 	/* Depth */
 	--shadow-floating: rgba(0, 0, 0, 0.25) 0px 2px 32px 0px;
+	--shadow-overlay: rgba(0, 0, 0, 0.5) 0px 8px 48px 0px;
 	--shadow-secondary:
 		rgba(255, 255, 255, 0.03) 0px 0px 0px 1px inset, rgba(255, 255, 255, 0.04) 0px 1px 0px 0px inset,
 		rgba(0, 0, 0, 0.6) 0px 0px 0px 1px, rgba(0, 0, 0, 0.1) 0px 4px 4px 0px;
@@ -83,9 +88,43 @@
 	--cal-gutter-width: 64px;
 	--cal-header-height: 56px;
 
+	--cal-block-inset: 2px;
+	--cal-block-min-height: 18px;
+	--cal-accent-width: 3px;
+	--cal-scroll-to-hour: 7;
+
+	/* Category tint recipe: block fill = color-mix(category, transparent) */
+	--tint-cat: 14%;
+	--tint-cat-hover: 22%;
+	--opacity-logged: 0.55;
+	--opacity-disabled: 0.4;
+
 	/* Control sizes */
 	--control-h: 44px;
 	--control-h-sm: 32px;
+	--control-h-input: 36px;
+	--control-pad-x: 20px;
+	--control-pad-x-sm: 12px;
+	--control-pad-x-input: 12px;
+	--swatch-size: 22px;
+	--toggle-w: 32px;
+	--toggle-h: 18px;
+	--icon-size: 16px;
+	--icon-size-sm: 14px;
+	--press-scale: 0.97;
+
+	/* Overlays */
+	--overlay-backdrop: rgba(8, 9, 10, 0.72);
+	--overlay-blur: 4px;
+	--popover-width: 340px;
+	--modal-width: 560px;
+	--overlay-gap: 8px;
+	--z-sticky: 10;
+	--z-block: 2;
+	--z-now: 3;
+	--z-popover: 50;
+	--z-modal: 60;
+	--z-toast: 70;
 
 	/* Motion */
 	--ease-out: cubic-bezier(0.16, 1, 0.3, 1);

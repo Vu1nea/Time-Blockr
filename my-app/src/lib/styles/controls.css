@@ -1,0 +1,58 @@
+/*
+ * Shared control recipes, defined once and consumed as Tailwind utilities.
+ * - `surface-panel`: DESIGN.md "Instrument panel · level 1".
+ * - `input-control`: every text-like input (TextField, TextArea, TimeField, DateField).
+ * - `figure-caption`: mono uppercase figure marking.
+ */
+@utility surface-panel {
+	background: var(--color-panel);
+	border: 0.5px solid var(--edge-raised);
+	border-radius: var(--radius-panel);
+	box-shadow: var(--shadow-floating);
+}
+
+@utility input-control {
+	width: 100%;
+	min-height: var(--control-h-input);
+	padding: 0 var(--control-pad-x-input);
+	background: var(--wash-soft);
+	color: var(--color-heading);
+	border: 1px solid var(--edge-fine);
+	border-radius: var(--radius-chip);
+	font-size: var(--text-small);
+	line-height: var(--text-small--line-height);
+	letter-spacing: var(--text-small--letter-spacing);
+	color-scheme: dark;
+	transition:
+		border-color var(--dur-fast) var(--ease-out),
+		background-color var(--dur-fast) var(--ease-out);
+
+	&::placeholder {
+		color: var(--color-faint);
+	}
+	&:hover {
+		border-color: var(--edge-raised);
+	}
+	&:focus-visible {
+		outline: none;
+		border-color: var(--color-muted);
+		background: var(--color-soft-wash);
+	}
+	&[aria-invalid='true'] {
+		border-color: var(--color-danger);
+	}
+	&:disabled {
+		opacity: var(--opacity-disabled);
+		cursor: not-allowed;
+	}
+}
+
+@utility figure-caption {
+	font-family: var(--font-mono);
+	font-size: var(--text-figure);
+	line-height: var(--text-figure--line-height);
+	font-weight: var(--font-weight-normal);
+	letter-spacing: normal;
+	text-transform: uppercase;
+	color: var(--color-faint);
+}
