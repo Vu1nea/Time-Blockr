@@ -37,7 +37,7 @@ Day workflow types and pure logic live in `src/lib/domain/day.ts` (`DayPlan`, `D
 
 | Method | Path | Body | Response |
 | --- | --- | --- | --- |
-| GET | `/api/days?from=YYYY-MM-DD&to=YYYY-MM-DD` | – | `DayPlan[]` — one per day in range (inclusive), `planningDay(day)` when none stored |
+| GET | `/api/days?from=YYYY-MM-DD&to=YYYY-MM-DD` | – | `DayPlan[]` — one per day in range (inclusive, max 366 days), `planningDay(day)` when none stored |
 | PUT | `/api/days/:day/stage` | `{ stage: 'ready' \| 'planning' }` | `DayPlan` |
 | GET | `/api/days/:day/review` | – | `DayReview` |
 | GET | `/api/days/overdue?before=YYYY-MM-DD` | – | `{ days: IsoDay[] }` |
