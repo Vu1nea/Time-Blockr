@@ -45,6 +45,24 @@ export const MIGRATIONS: readonly string[] = [
 	/* 2: unlogging — task_logs rows record either a log or an unlog */ `
 	ALTER TABLE task_logs
 		ADD COLUMN action TEXT NOT NULL DEFAULT 'log' CHECK (action IN ('log', 'unlog'));
+	`,
+	/* 3: day plans — the snapshot taken when a day is marked ready. Additive only.
+	   day_plan_tasks.task_id has NO foreign key to tasks: a deleted task stays in the plan
+	   (it reviews as `dropped`). */ `
+	CREATE TABLE day_plans (
+		day      TEXT PRIMARY KEY,
+		ready_at TEXT NOT NULL
+	);
+
+	CREATE TABLE day_plan_tasks (
+		day       TEXT    NOT NULL REFERENCES day_plans (day) ON DELETE CASCADE,
+		task_id   INTEGER NOT NULL,
+		title     TEXT    NOT NULL,
+		color     TEXT    NOT NULL,
+		start_min INTEGER NOT NULL,
+		end_min   INTEGER NOT NULL,
+		PRIMARY KEY (day, task_id)
+	);
 	`
 ];
 

@@ -24,7 +24,7 @@ export { MINUTES_PER_DAY };
 
 type Obj = Record<string, unknown>;
 
-function asObject(input: unknown, what = 'Body'): Obj {
+export function asObject(input: unknown, what = 'Body'): Obj {
 	if (typeof input !== 'object' || input === null || Array.isArray(input)) {
 		throw new ValidationError(`${what} must be a JSON object`);
 	}

@@ -51,6 +51,24 @@ export class SqliteTaskRepository implements TaskRepository {
 		return this.listByRange(day, day);
 	}
 
+	findByIds(ids: readonly number[]): Task[] {
+		if (ids.length === 0) return [];
+		// One bound JSON parameter keeps the statement fixed regardless of how many ids there are.
+		return this.db
+			.prepare(
+				`SELECT ${COLUMNS} FROM tasks WHERE id IN (SELECT value FROM json_each(?)) ORDER BY id`
+			)
+			.all(JSON.stringify(ids))
+			.map(rowToTask);
+	}
+
+	listDaysWithUnlogged(before: IsoDay): IsoDay[] {
+		return this.db
+			.prepare('SELECT DISTINCT day FROM tasks WHERE logged_at IS NULL AND day < ? ORDER BY day')
+			.all(before)
+			.map((r) => String(r.day));
+	}
+
 	insert(input: NewTaskInput, now: string): Task {
 		const { lastInsertRowid } = this.db
 			.prepare(
