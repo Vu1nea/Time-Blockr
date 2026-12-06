@@ -4,6 +4,7 @@
  * - `input-control`: every text-like input (TextField, TextArea, TimeField, DateField).
  * - `dropdown-option`: one row in any listbox (Combobox).
  * - `figure-caption`: mono uppercase figure marking.
+ * - `category-block`: a task's category surface (tint + accent edge) from `--cat` (see categoryVar).
  */
 @utility surface-panel {
 	background: var(--color-panel);
@@ -80,4 +81,10 @@
 		background: var(--color-hover-wash);
 		color: var(--color-heading);
 	}
+}
+
+@utility category-block {
+	border-radius: var(--radius-chip);
+	border-left: var(--cal-accent-width) solid var(--cat);
+	background-color: color-mix(in oklab, var(--cat) var(--tint-cat), var(--color-panel));
 }

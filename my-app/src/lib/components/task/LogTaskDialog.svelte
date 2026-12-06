@@ -9,7 +9,7 @@
 	import { addDays } from '$lib/domain/time';
 	import { formatDayLong, formatTimeRange } from '$lib/format';
 	import { getAppContext } from '$lib/stores/context';
-	import FormError from './FormError.svelte';
+	import FormError from '$lib/components/ui/FormError.svelte';
 	import TaskForm from './TaskForm.svelte';
 	import { diffContent, draftFromTask, type DraftField, type TaskDraft } from './draft';
 

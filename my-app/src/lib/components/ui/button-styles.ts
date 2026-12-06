@@ -2,7 +2,8 @@
  * Pill recipes from DESIGN.md (Primary / Secondary / Compact). Shared by Button and IconButton
  * so every action in the app is the same machined pill.
  */
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
+/** `tinted`: transparent, colored by the caller's `text-*` class (status icons). */
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'tinted';
 export type ButtonSize = 'md' | 'sm';
 /** Icon-only pills additionally come in `xs` for in-block affordances. */
 export type IconButtonSize = ButtonSize | 'xs';
@@ -19,7 +20,8 @@ const VARIANTS: Record<ButtonVariant, string> = {
 	secondary:
 		'bg-(--wash-soft) text-heading shadow-secondary backdrop-blur-[var(--overlay-blur)] hover:bg-hover-wash active:bg-hover-wash',
 	ghost: 'bg-transparent text-muted hover:text-heading hover:bg-(--wash-soft)',
-	danger: 'bg-transparent text-danger hover:bg-(--wash-soft) hover:brightness-125'
+	danger: 'bg-transparent text-danger hover:bg-(--wash-soft) hover:brightness-125',
+	tinted: 'bg-transparent hover:bg-(--wash-soft) hover:brightness-125'
 };
 
 const SIZES: Record<ButtonSize, string> = {

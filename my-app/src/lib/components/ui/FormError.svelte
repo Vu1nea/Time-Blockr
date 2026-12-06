@@ -1,7 +1,7 @@
 <script lang="ts">
-	import Icon from '$lib/components/ui/Icon.svelte';
+	import Icon from './Icon.svelte';
 
-	/** Inline submission error shared by every task dialog. */
+	/** Inline submission error shared by every dialog and popover. */
 	let { message }: { message: string | null } = $props();
 </script>
 

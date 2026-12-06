@@ -21,9 +21,7 @@
 </script>
 
 <li
-	class="group pointer-events-auto absolute z-(--z-block) overflow-hidden rounded-chip
-		border-l-(length:--cal-accent-width) border-l-(--cat)
-		bg-[color-mix(in_oklab,var(--cat)_var(--tint-cat),var(--color-panel))]
+	class="group pointer-events-auto absolute z-(--z-block) overflow-hidden category-block
 		transition-[background-color,opacity] duration-(--dur-fast) ease-(--ease-out)
 		hover:bg-[color-mix(in_oklab,var(--cat)_var(--tint-cat-hover),var(--color-panel))]
 		{logged ? 'opacity-(--opacity-logged) hover:opacity-100' : ''}"

@@ -1,12 +1,17 @@
 <script lang="ts">
+	import { overdueNotice } from '$lib/components/day/overdue';
 	import Button from '$lib/components/ui/Button.svelte';
 	import FigureLabel from '$lib/components/ui/FigureLabel.svelte';
-	import Icon from '$lib/components/ui/Icon.svelte';
 	import IconButton from '$lib/components/ui/IconButton.svelte';
+	import Notice from '$lib/components/ui/Notice.svelte';
 	import { formatWeekRange } from '$lib/format';
 	import { getAppContext } from '$lib/stores/context';
 
-	const { calendar, tasks } = getAppContext();
+	const { calendar, tasks, days } = getAppContext();
+
+	/** The store whose error is shown (task errors first); dismissing clears that store's error. */
+	const failing = $derived([tasks, days].find((store) => store.error !== null));
+	const overdue = $derived(overdueNotice(days.overdue));
 </script>
 
 <header class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
@@ -19,17 +24,23 @@
 	</div>
 
 	<div class="flex items-center gap-2">
-		{#if tasks.error}
-			<div
-				role="status"
-				class="flex h-(--control-h-sm) items-center gap-1.5 rounded-pill bg-(--wash-soft) pr-1 pl-3 text-small text-muted"
-			>
-				<span class="text-danger"><Icon name="alert" size="sm" /></span>
-				<span class="max-w-64 truncate" title={tasks.error}>{tasks.error}</span>
-				<IconButton icon="close" label="Dismiss error" onclick={() => tasks.dismissError()} />
-			</div>
-		{:else if tasks.loading}
+		{#if failing?.error}
+			<Notice
+				tone="danger"
+				message={failing.error}
+				dismissLabel="Dismiss error"
+				ondismiss={() => failing.dismissError()}
+			/>
+		{:else if tasks.loading || days.loading}
 			<FigureLabel class="px-2">Syncing</FigureLabel>
+		{/if}
+		{#if overdue}
+			<Notice
+				tone="danger"
+				message={overdue.message}
+				actionLabel={overdue.actionLabel}
+				onclick={() => calendar.goToDay(overdue.target)}
+			/>
 		{/if}
 		<Button size="sm" onclick={calendar.goToday}>Today</Button>
 		<IconButton

@@ -2,7 +2,8 @@
  * UI-only display formatting. Fixed locale + UTC interpretation of IsoDay keeps SSR and client output identical.
  */
 import type { IsoDay, Minutes } from './domain/task';
-import { formatMinutes } from './domain/time';
+import { formatMinutes, toIsoDay } from './domain/time';
+import { minutesOfDay } from './components/calendar/layout';
 
 const LOCALE = 'en-US';
 
@@ -40,6 +41,16 @@ export function formatDayLong(day: IsoDay): string {
 	return longDay.format(dayToDate(day));
 }
 
+/** "1 task", "3 tasks". */
+export function formatCount(n: number, one: string, many: string): string {
+	return `${n} ${n === 1 ? one : many}`;
+}
+
+/** "Dec 6". */
+export function formatDayShort(day: IsoDay): string {
+	return monthDay.format(dayToDate(day));
+}
+
 /** "09:00–10:30". */
 export function formatTimeRange(startMin: Minutes, endMin: Minutes): string {
 	return `${formatMinutes(startMin)}–${formatMinutes(endMin)}`;
@@ -62,4 +73,14 @@ export function formatTimestamp(iso: string): string {
 		minute: '2-digit',
 		hourCycle: 'h23'
 	}).format(d);
+}
+
+/**
+ * Local time of an instant, with the date only when it falls on another day than `day`:
+ * "09:30" or "Dec 5, 2026, 21:10".
+ */
+export function formatTimeOn(iso: string, day: IsoDay): string {
+	const d = new Date(iso);
+	if (Number.isNaN(d.getTime())) return iso;
+	return toIsoDay(d) === day ? formatMinutes(minutesOfDay(d)) : formatTimestamp(iso);
 }

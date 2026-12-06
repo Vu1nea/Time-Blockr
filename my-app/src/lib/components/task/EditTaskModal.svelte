@@ -10,7 +10,7 @@
 	import { formatDuration } from '$lib/domain/time';
 	import { formatDayLong, formatTimestamp } from '$lib/format';
 	import { getAppContext } from '$lib/stores/context';
-	import FormError from './FormError.svelte';
+	import FormError from '$lib/components/ui/FormError.svelte';
 	import { logAction } from './log-action';
 	import TaskForm from './TaskForm.svelte';
 	import TaskHistory from './TaskHistory.svelte';

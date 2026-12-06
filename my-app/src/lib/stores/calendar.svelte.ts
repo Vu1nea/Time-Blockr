@@ -19,17 +19,32 @@ export class CalendarView {
 	/** Roving-tabindex position of the keyboard-active hour cell. */
 	active = $state({ dayIndex: 0, hour: 9 });
 
+	/** A day whose header status control should take focus once it renders (see `goToDay`). */
+	focusRequest = $state<IsoDay | null>(null);
+
 	constructor() {
 		this.active.dayIndex = Math.max(0, this.todayIndex);
 	}
 
-	prevWeek = () => (this.weekStart = addDays(this.weekStart, -7));
-	nextWeek = () => (this.weekStart = addDays(this.weekStart, 7));
+	prevWeek = () => this.#showWeek(addDays(this.weekStart, -7));
+	nextWeek = () => this.#showWeek(addDays(this.weekStart, 7));
 	goToday = () => {
 		this.#syncClock();
-		this.weekStart = startOfWeek(this.today);
+		this.#showWeek(startOfWeek(this.today));
 		this.active.dayIndex = Math.max(0, this.todayIndex);
 	};
+
+	/** Show the week containing `day`, make it the active column and focus its status control. */
+	goToDay = (day: IsoDay) => {
+		this.#showWeek(startOfWeek(day));
+		this.active.dayIndex = this.days.indexOf(day);
+		this.focusRequest = day;
+	};
+
+	#showWeek(weekStart: IsoDay) {
+		this.weekStart = weekStart;
+		this.focusRequest = null;
+	}
 
 	/** Move the active cell; returns the new position (clamped to the visible week). */
 	moveActive(dDay: number, dHour: number) {

@@ -33,6 +33,10 @@
 	--color-now: #eb5757;
 	--color-attention: #f2b84b;
 
+	/* Day stages (status markers in day headers and reviews) */
+	--color-ready: var(--color-proof-blue);
+	--color-complete: var(--color-cat-teal);
+
 	/* Category colors — keys match CATEGORY_COLORS in domain/task.ts */
 	--color-cat-slate: #8a8f98;
 	--color-cat-blue: #7aa7ff;
@@ -112,6 +116,8 @@
 	--tint-cat-hover: 22%;
 	--opacity-logged: 0.55;
 	--opacity-disabled: 0.4;
+	/* Low-emphasis affordances, fully shown on hover/focus of their container */
+	--opacity-hint: 0.35;
 
 	/* Control sizes */
 	--control-h: 44px;
