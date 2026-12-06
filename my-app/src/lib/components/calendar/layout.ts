@@ -3,10 +3,10 @@
  * Vertical sizes are expressed against the `--cal-hour-height` token so CSS owns the scale.
  */
 import type { IsoDay, Minutes } from '$lib/domain/task';
-import { toIsoDay } from '$lib/domain/time';
+import { MINUTES_PER_DAY, toIsoDay } from '$lib/domain/time';
 
 export const MINUTES_PER_HOUR = 60;
-export const MINUTES_PER_DAY = 1440;
+export { MINUTES_PER_DAY };
 export const HOURS: readonly number[] = Array.from({ length: 24 }, (_, h) => h);
 
 export function minutesToPx(min: Minutes, hourHeightPx: number): number {

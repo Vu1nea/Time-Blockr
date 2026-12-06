@@ -9,7 +9,7 @@ import type {
 	NewTaskInput,
 	Task,
 	TaskHistory,
-	TaskPatch
+	UpdateTaskInput
 } from '$lib/domain/task';
 
 function messageOf(err: unknown): string {
@@ -79,9 +79,9 @@ export class TaskStore {
 		});
 	}
 
-	update(id: number, patch: TaskPatch): Promise<Task | null> {
+	update(id: number, input: UpdateTaskInput): Promise<Task | null> {
 		return this.#run(async () => {
-			const { task, affected } = await this.#api.updateTask(id, patch);
+			const { task, affected } = await this.#api.updateTask(id, input);
 			this.upsertMany([task, ...affected]);
 			return task;
 		});

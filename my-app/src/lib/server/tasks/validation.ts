@@ -12,10 +12,15 @@ import {
 	type TaskContentPatch,
 	type TaskPatch
 } from '$lib/domain/task';
-import { isIsoDay } from '$lib/domain/time';
+import {
+	DEFAULT_SCHEDULE_OPTIONS,
+	type OverlapPolicy,
+	type ScheduleOptions
+} from '$lib/domain/schedule';
+import { isIsoDay, MINUTES_PER_DAY } from '$lib/domain/time';
 import { ValidationError } from './errors';
 
-export const MINUTES_PER_DAY = 1440;
+export { MINUTES_PER_DAY };
 
 type Obj = Record<string, unknown>;
 
@@ -104,6 +109,27 @@ export function validatePatch(input: unknown): TaskPatch {
 	if (has(o, 'startMin')) patch.startMin = parseMinutes(o.startMin, 'startMin');
 	if (has(o, 'endMin')) patch.endMin = parseMinutes(o.endMin, 'endMin');
 	return patch;
+}
+
+const OVERLAP_POLICIES: readonly OverlapPolicy[] = ['keep', 'place-after'];
+
+/** `schedule` options of a PATCH body, merged over DEFAULT_SCHEDULE_OPTIONS. */
+export function validateScheduleOptions(input: unknown): ScheduleOptions {
+	if (input === undefined) return { ...DEFAULT_SCHEDULE_OPTIONS };
+	const o = asObject(input, 'schedule');
+	const options = { ...DEFAULT_SCHEDULE_OPTIONS };
+	if (has(o, 'shiftLater')) {
+		if (typeof o.shiftLater !== 'boolean')
+			throw new ValidationError('schedule.shiftLater must be a boolean');
+		options.shiftLater = o.shiftLater;
+	}
+	if (has(o, 'overlap')) {
+		if (!OVERLAP_POLICIES.includes(o.overlap as OverlapPolicy)) {
+			throw new ValidationError(`schedule.overlap must be one of: ${OVERLAP_POLICIES.join(', ')}`);
+		}
+		options.overlap = o.overlap as OverlapPolicy;
+	}
+	return options;
 }
 
 export function validateLogInput(input: unknown): LogTaskInput {

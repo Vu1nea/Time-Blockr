@@ -154,6 +154,68 @@ describe('update', () => {
 	});
 });
 
+describe('update: schedule options', () => {
+	const timesOf = (...ids: number[]) =>
+		ids.map((id) => {
+			const t = service.list(DAY, DAY).find((x) => x.id === id)!;
+			return [t.startMin, t.endMin];
+		});
+
+	it('shiftLater: false moves only the edited task', () => {
+		const a = make(540, 600);
+		const b = make(600, 660);
+		const res = service.update(a.id, { endMin: 630, schedule: { shiftLater: false } });
+		expect(res.affected.map((t) => t.id)).toEqual([a.id]);
+		expect(timesOf(a.id, b.id)).toEqual([
+			[540, 630],
+			[600, 660]
+		]);
+		expect(count('time_changes')).toBe(1);
+	});
+
+	it("overlap 'place-after' puts a pulled-back task right after the one it would hit", () => {
+		const math136 = make(1005, 1065); // 16:45-17:45
+		const uottahack = make(1125, 1200); // 18:45-20:00
+		const coldEmail = make(1230, 1290); // 20:30-21:30
+		service.update(uottahack.id, {
+			startMin: 915,
+			endMin: 975,
+			schedule: { overlap: 'place-after' }
+		});
+		expect(timesOf(math136.id, uottahack.id, coldEmail.id)).toEqual([
+			[1005, 1065],
+			[915, 975],
+			[1065, 1125] // 17:45-18:45, right after MATH 136
+		]);
+		const cascade = db
+			.prepare(`SELECT new_start_min AS s FROM time_changes WHERE reason = 'cascade'`)
+			.all() as { s: number }[];
+		expect(cascade).toEqual([{ s: 1065 }]);
+	});
+
+	it('defaults keep the original behaviour (shift, keep overlaps)', () => {
+		const math136 = make(1005, 1065);
+		const uottahack = make(1125, 1200);
+		const coldEmail = make(1230, 1290);
+		service.update(uottahack.id, { startMin: 915, endMin: 975 });
+		expect(timesOf(coldEmail.id, math136.id)).toEqual([
+			[1005, 1065],
+			[1005, 1065]
+		]);
+	});
+
+	it('rejects malformed schedule options', () => {
+		const a = make(540, 600);
+		expect(() => service.update(a.id, { endMin: 630, schedule: { shiftLater: 'yes' } })).toThrow(
+			ValidationError
+		);
+		expect(() => service.update(a.id, { endMin: 630, schedule: { overlap: 'squash' } })).toThrow(
+			ValidationError
+		);
+		expect(() => service.update(a.id, { endMin: 630, schedule: 1 })).toThrow(ValidationError);
+	});
+});
+
 describe('log', () => {
 	it('applies changes, pushes to next day, writes a task_logs diff and no time_changes', () => {
 		const a = make(540, 600);
