@@ -1,0 +1,203 @@
+/*
+ * Shared control recipes, defined once and consumed as Tailwind utilities.
+ * - `surface-panel`: DESIGN.md "Instrument panel · level 1".
+ * - `input-control`: every text-like input (TextField, TextArea, TimeField, DateField).
+ * - `dropdown-option`: one row in any listbox (Combobox).
+ * - `figure-caption`: mono uppercase figure marking.
+ * - `celebrate-launch` / `celebrate-land`: one-shot milestone animations on a status icon button
+ *   (rocket lifts off and re-enters; check pops and draws in), each with a fading halo.
+ * - `category-block`: a task's category surface (tint + accent edge) from `--cat` (see categoryVar).
+ */
+@utility surface-panel {
+	background: var(--color-panel);
+	border: 0.5px solid var(--edge-raised);
+	border-radius: var(--radius-panel);
+	box-shadow: var(--shadow-floating);
+}
+
+@utility input-control {
+	width: 100%;
+	min-height: var(--control-h-input);
+	padding: 0 var(--control-pad-x-input);
+	background: var(--wash-soft);
+	color: var(--color-heading);
+	border: 1px solid var(--edge-fine);
+	border-radius: var(--radius-chip);
+	font-size: var(--text-small);
+	line-height: var(--text-small--line-height);
+	letter-spacing: var(--text-small--letter-spacing);
+	color-scheme: dark;
+	transition:
+		border-color var(--dur-fast) var(--ease-out),
+		background-color var(--dur-fast) var(--ease-out);
+
+	&::placeholder {
+		color: var(--color-faint);
+	}
+	&:hover {
+		border-color: var(--edge-raised);
+	}
+	&:focus-visible {
+		outline: none;
+		border-color: var(--color-muted);
+		background: var(--color-soft-wash);
+	}
+	&[aria-invalid='true'] {
+		border-color: var(--color-danger);
+	}
+	&:disabled {
+		opacity: var(--opacity-disabled);
+		cursor: not-allowed;
+	}
+}
+
+@utility figure-caption {
+	font-family: var(--font-mono);
+	font-size: var(--text-figure);
+	line-height: var(--text-figure--line-height);
+	font-weight: var(--font-weight-normal);
+	letter-spacing: normal;
+	text-transform: uppercase;
+	color: var(--color-faint);
+}
+
+@utility dropdown-option {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	min-height: var(--dropdown-row-h);
+	padding: 0 var(--control-pad-x-input);
+	font-size: var(--text-small);
+	line-height: var(--text-small--line-height);
+	letter-spacing: var(--text-small--letter-spacing);
+	color: var(--color-body);
+	white-space: nowrap;
+	cursor: pointer;
+
+	&:hover {
+		background: var(--wash-soft);
+		color: var(--color-heading);
+	}
+	&[aria-selected='true'] {
+		background: var(--color-hover-wash);
+		color: var(--color-heading);
+	}
+}
+
+@utility category-block {
+	border-radius: var(--radius-chip);
+	border-left: var(--cal-accent-width) solid var(--cat);
+	background-color: color-mix(in oklab, var(--cat) var(--tint-cat), var(--color-panel));
+}
+
+/* ---- Milestone micro-animations ------------------------------------------------------------ */
+
+@utility celebrate-launch {
+	position: relative;
+	& svg {
+		animation: rocket-launch var(--dur-celebrate) var(--ease-out) both;
+	}
+	&::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: var(--radius-pill);
+		box-shadow: 0 0 0 1.5px currentColor;
+		pointer-events: none;
+		animation: celebrate-halo var(--dur-celebrate) var(--ease-out) both;
+	}
+}
+
+@utility celebrate-land {
+	position: relative;
+	& svg {
+		animation: check-pop calc(var(--dur-celebrate) * 0.7) var(--ease-spring) both;
+	}
+	& svg path {
+		stroke-dasharray: 24;
+		animation: check-draw calc(var(--dur-celebrate) * 0.55) var(--ease-out) 80ms both;
+	}
+	&::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: var(--radius-pill);
+		box-shadow: 0 0 0 1.5px currentColor;
+		pointer-events: none;
+		animation: celebrate-halo var(--dur-celebrate) var(--ease-out) 120ms both;
+	}
+}
+
+/* Rumble on the pad, lift off up-right, re-enter from below-left and settle. */
+@keyframes rocket-launch {
+	0% {
+		transform: translate(0, 0) rotate(0);
+	}
+	10% {
+		transform: translate(-0.5px, 0.5px) rotate(-8deg);
+	}
+	20% {
+		transform: translate(0.5px, 0) rotate(8deg);
+	}
+	28% {
+		transform: translate(0, 0) rotate(0);
+		opacity: 1;
+	}
+	52% {
+		transform: translate(var(--celebrate-travel), calc(var(--celebrate-travel) * -1));
+		opacity: 0;
+	}
+	53% {
+		transform: translate(calc(var(--celebrate-travel) * -1), var(--celebrate-travel));
+		opacity: 0;
+	}
+	100% {
+		transform: translate(0, 0);
+		opacity: 1;
+	}
+}
+
+@keyframes check-pop {
+	0% {
+		transform: scale(0.3);
+		opacity: 0;
+	}
+	60% {
+		transform: scale(1.25);
+		opacity: 1;
+	}
+	100% {
+		transform: scale(1);
+	}
+}
+
+@keyframes check-draw {
+	from {
+		stroke-dashoffset: 24;
+	}
+	to {
+		stroke-dashoffset: 0;
+	}
+}
+
+@keyframes celebrate-halo {
+	0% {
+		transform: scale(0.6);
+		opacity: 0.6;
+	}
+	100% {
+		transform: scale(1.9);
+		opacity: 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.celebrate-launch svg,
+	.celebrate-land svg,
+	.celebrate-land svg path,
+	.celebrate-launch::after,
+	.celebrate-land::after {
+		animation: none;
+	}
+}
