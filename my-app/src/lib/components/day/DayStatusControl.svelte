@@ -21,6 +21,14 @@
 
 	let pending = $state(false);
 
+	/** Take focus when navigation asked for this day (e.g. from the overdue notice). */
+	function focusOnRequest(el: HTMLElement) {
+		if (calendar.focusRequest !== day) return;
+		calendar.focusRequest = null;
+		el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+		el.focus();
+	}
+
 	async function activate(e: MouseEvent & { currentTarget: HTMLButtonElement }) {
 		if (!control) return;
 		switch (control.action) {
@@ -50,5 +58,6 @@
 		aria-expanded={control.action === 'menu' ? dialogs.dayMenu?.day === day : undefined}
 		disabled={pending}
 		onclick={activate}
+		{@attach focusOnRequest}
 	/>
 {/if}
