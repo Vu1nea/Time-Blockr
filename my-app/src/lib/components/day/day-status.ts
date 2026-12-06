@@ -48,8 +48,8 @@ export function dayStatusControl(
 				status,
 				icon: 'check',
 				label: `${d}: all tasks logged, view review`,
-				variant: 'ghost',
-				class: 'text-complete hover:text-complete',
+				variant: 'tinted',
+				class: 'text-complete',
 				action: 'review'
 			};
 		case 'overdue':
@@ -66,8 +66,8 @@ export function dayStatusControl(
 				status,
 				icon: 'ready',
 				label: `${d}: ready, plan options`,
-				variant: 'ghost',
-				class: 'text-ready hover:text-ready',
+				variant: 'tinted',
+				class: 'text-ready',
 				action: 'menu'
 			};
 		case 'mark-ready':

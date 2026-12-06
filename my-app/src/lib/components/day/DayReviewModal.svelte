@@ -35,7 +35,7 @@
 			</p>
 			<p class="flex flex-wrap items-baseline gap-x-2 figure-caption text-muted tabular-nums">
 				<span>{c.range}</span>
-				{#if c.delta}<span class="text-attention">{c.delta}</span>{/if}
+				{#if c.delta}<span class="text-attention normal-case">{c.delta}</span>{/if}
 			</p>
 			{#if c.note}<p class="text-small text-body">{c.note}</p>{/if}
 		</div>
