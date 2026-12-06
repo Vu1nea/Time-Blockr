@@ -50,7 +50,9 @@ export class TaskStore extends StoreBase {
 	/** Subscribe to successful mutations (e.g. to refresh day-level state). Returns an unsubscribe. */
 	onMutate(listener: TaskMutationListener): () => void {
 		this.#listeners.add(listener);
-		return () => this.#listeners.delete(listener);
+		return () => {
+			this.#listeners.delete(listener);
+		};
 	}
 
 	/** Replace the cache with tasks in [from, to]. Stale responses from superseded loads are ignored. */

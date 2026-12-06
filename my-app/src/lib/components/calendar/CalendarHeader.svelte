@@ -6,7 +6,10 @@
 	import { formatWeekRange } from '$lib/format';
 	import { getAppContext } from '$lib/stores/context';
 
-	const { calendar, tasks } = getAppContext();
+	const { calendar, tasks, days } = getAppContext();
+
+	/** The store whose error is shown (task errors first); dismissing clears that store's error. */
+	const failing = $derived([tasks, days].find((store) => store.error !== null));
 </script>
 
 <header class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
@@ -19,14 +22,14 @@
 	</div>
 
 	<div class="flex items-center gap-2">
-		{#if tasks.error}
+		{#if failing?.error}
 			<Notice
 				tone="danger"
-				message={tasks.error}
+				message={failing.error}
 				dismissLabel="Dismiss error"
-				ondismiss={() => tasks.dismissError()}
+				ondismiss={() => failing.dismissError()}
 			/>
-		{:else if tasks.loading}
+		{:else if tasks.loading || days.loading}
 			<FigureLabel class="px-2">Syncing</FigureLabel>
 		{/if}
 		<Button size="sm" onclick={calendar.goToday}>Today</Button>

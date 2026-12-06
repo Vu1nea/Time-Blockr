@@ -1,6 +1,7 @@
 /**
- * Typed HTTP client for the task API (see ./CONTRACT.md). The only module that calls `fetch`.
+ * Typed HTTP client for the task and day API (see ./CONTRACT.md). The only module that calls `fetch`.
  */
+import type { DayPlan, DayReview, DayStage } from '$lib/domain/day';
 import type {
 	IsoDay,
 	LogTaskInput,
@@ -21,7 +22,7 @@ export class ApiError extends Error {
 	}
 }
 
-type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE';
+type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 export function createApiClient(
 	fetchFn: typeof fetch = (...args) => fetch(...args),
@@ -59,7 +60,14 @@ export function createApiClient(
 		logTask: (id: number, input: LogTaskInput) =>
 			request<MutationResult>('POST', `/tasks/${id}/log`, input),
 		unlogTask: (id: number) => request<MutationResult>('DELETE', `/tasks/${id}/log`),
-		getHistory: (id: number) => request<TaskHistory>('GET', `/tasks/${id}/history`)
+		getHistory: (id: number) => request<TaskHistory>('GET', `/tasks/${id}/history`),
+		listDays: (from: IsoDay, to: IsoDay) =>
+			request<DayPlan[]>('GET', `/days?${new URLSearchParams({ from, to })}`),
+		setDayStage: (day: IsoDay, stage: DayStage) =>
+			request<DayPlan>('PUT', `/days/${day}/stage`, { stage }),
+		getDayReview: (day: IsoDay) => request<DayReview>('GET', `/days/${day}/review`),
+		getOverdueDays: (before: IsoDay) =>
+			request<{ days: IsoDay[] }>('GET', `/days/overdue?${new URLSearchParams({ before })}`)
 	};
 }
 
