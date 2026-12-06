@@ -84,3 +84,35 @@ export function dayStatusControl(
 			return null;
 	}
 }
+
+/** Micro-animations for a day reaching a milestone: plan finalized (launch) or completed (land). */
+export type DayCelebration = 'launch' | 'land';
+
+/** Utility class per celebration (full literals so Tailwind emits them; see controls.css). */
+export const CELEBRATION_CLASS: Record<DayCelebration, string> = {
+	launch: 'celebrate-launch',
+	land: 'celebrate-land'
+};
+
+/** A header status as observed by its control. `settled` = no week load was in flight. */
+export interface StatusSnapshot {
+	day: IsoDay;
+	status: DayHeaderStatus;
+	settled: boolean;
+}
+
+/**
+ * Celebrate only a milestone the user just caused: same day, both observations settled (so page
+ * loads, week navigation and data arriving in stages never animate), and a real transition —
+ * planning -> ready launches the rocket; anything -> complete lands the check.
+ */
+export function celebrationFor(
+	prev: StatusSnapshot | null,
+	next: StatusSnapshot
+): DayCelebration | null {
+	if (!prev || prev.day !== next.day || !prev.settled || !next.settled) return null;
+	if (prev.status === next.status) return null;
+	if (next.status === 'complete') return 'land';
+	if (next.status === 'ready' && prev.status === 'mark-ready') return 'launch';
+	return null;
+}
