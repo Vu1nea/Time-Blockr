@@ -2,15 +2,15 @@
  * Week-view navigation and clock state (no data fetching).
  */
 import type { IsoDay, Minutes } from '$lib/domain/task';
-import { addDays, startOfWeek, toIsoDay, weekDays } from '$lib/domain/time';
-import { minutesOfDay } from '$lib/components/calendar/layout';
+import { addDays, startOfWeek, weekDays } from '$lib/domain/time';
+import { clockNow } from '$lib/components/calendar/layout';
 
 const CLOCK_TICK_MS = 30_000;
 
 export class CalendarView {
-	today = $state<IsoDay>(toIsoDay(new Date()));
-	nowMin = $state<Minutes>(minutesOfDay(new Date()));
-	weekStart = $state<IsoDay>(startOfWeek(toIsoDay(new Date())));
+	today = $state<IsoDay>(clockNow().day);
+	nowMin = $state<Minutes>(clockNow().min);
+	weekStart = $state<IsoDay>(startOfWeek(this.today));
 
 	readonly days = $derived(weekDays(this.weekStart));
 	readonly weekEnd = $derived(this.days[6]);
@@ -48,8 +48,8 @@ export class CalendarView {
 	}
 
 	#syncClock() {
-		const now = new Date();
-		this.today = toIsoDay(now);
-		this.nowMin = minutesOfDay(now);
+		const now = clockNow();
+		this.today = now.day;
+		this.nowMin = now.min;
 	}
 }

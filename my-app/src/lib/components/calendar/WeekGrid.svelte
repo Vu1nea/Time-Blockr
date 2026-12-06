@@ -16,7 +16,9 @@
 		const css = getComputedStyle(scroller);
 		const hourPx = parseFloat(css.getPropertyValue('--cal-hour-height'));
 		const hour = parseFloat(css.getPropertyValue('--cal-scroll-to-hour'));
-		if (hourPx && !Number.isNaN(hour)) scroller.scrollTop = minutesToPx(hour * MINUTES_PER_HOUR, hourPx);
+		// Leave a quarter hour above so the target hour's gutter label clears the sticky header.
+		if (hourPx && !Number.isNaN(hour))
+			scroller.scrollTop = minutesToPx(hour * MINUTES_PER_HOUR - 15, hourPx);
 	});
 </script>
 
@@ -25,18 +27,18 @@
 	data-week-grid
 	role="region"
 	aria-label="Week of {formatWeekRange(calendar.weekStart, calendar.weekEnd)}"
-	class="relative min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-panel border border-(--edge-fine) bg-frame"
+	class="relative min-h-0 flex-1 overflow-auto overscroll-contain rounded-panel border border-(--edge-fine) bg-frame"
 >
 	<div
-		class="sticky top-0 z-(--z-sticky) grid h-(--cal-header-height) grid-cols-[var(--cal-gutter-width)_repeat(7,minmax(0,1fr))] border-b border-(--edge-fine) bg-frame/90 backdrop-blur-[var(--overlay-blur)]"
+		class="sticky top-0 z-(--z-sticky-header) grid h-(--cal-header-height) grid-cols-(--cal-columns) border-b border-(--edge-fine) bg-frame/90 backdrop-blur-[var(--overlay-blur)]"
 	>
-		<div class="flex items-end justify-end px-2 pb-2">
-			<FigureLabel>Hr</FigureLabel>
-		</div>
+		<div class="sticky left-0 z-(--z-sticky) bg-frame" aria-hidden="true"></div>
 		{#each calendar.days as day (day)}
 			{@const head = formatDayHeader(day)}
 			{@const isToday = day === calendar.today}
-			<div class="flex items-center gap-2 border-l border-(--edge-fine) px-3">
+			<div
+				class="flex min-w-0 items-center gap-2 overflow-hidden border-l border-(--edge-fine) px-3"
+			>
 				<FigureLabel class={isToday ? 'text-heading' : ''}>{head.weekday}</FigureLabel>
 				<span
 					class="grid h-6 min-w-6 place-items-center rounded-pill px-1.5 text-small font-medium tabular-nums
@@ -47,7 +49,7 @@
 		{/each}
 	</div>
 
-	<div class="grid grid-cols-[var(--cal-gutter-width)_repeat(7,minmax(0,1fr))]">
+	<div class="grid grid-cols-(--cal-columns)">
 		<TimeGutter />
 		{#each calendar.days as day, i (day)}
 			<DayColumn {day} dayIndex={i} />

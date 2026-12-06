@@ -49,7 +49,9 @@
 								{/if}
 							{/if}
 						</div>
-						<time class="figure-caption shrink-0 pt-0.5" datetime={row.at}>{formatTimestamp(row.at)}</time>
+						<time class="shrink-0 pt-0.5 figure-caption" datetime={row.at}
+							>{formatTimestamp(row.at)}</time
+						>
 					</li>
 				{/each}
 			</ol>

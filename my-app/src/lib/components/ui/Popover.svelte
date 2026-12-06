@@ -56,7 +56,7 @@
 	tabindex="-1"
 	use:focusTrap={{ onescape: onclose }}
 	transition:fade={{ duration: 100 }}
-	class="surface-panel fixed z-(--z-popover) w-(--popover-width) max-w-[calc(100vw-1rem)] p-4 shadow-(--shadow-overlay)"
+	class="fixed z-(--z-popover) w-(--popover-width) max-w-[calc(100vw-1rem)] surface-panel p-4 shadow-(--shadow-overlay)"
 	style:top="{position.top}px"
 	style:left="{position.left}px"
 >

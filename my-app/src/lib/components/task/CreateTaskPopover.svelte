@@ -39,6 +39,8 @@
 	<FormError message={error} />
 	<div class="mt-4 flex justify-end gap-2">
 		<Button size="sm" variant="ghost" onclick={dialogs.closeAll}>Cancel</Button>
-		<Button size="sm" variant="primary" type="submit" form={formId} disabled={pending}>Create</Button>
+		<Button size="sm" variant="primary" type="submit" form={formId} disabled={pending}
+			>Create</Button
+		>
 	</div>
 </Popover>

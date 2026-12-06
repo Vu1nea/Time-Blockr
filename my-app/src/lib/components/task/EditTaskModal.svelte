@@ -10,7 +10,13 @@
 	import FormError from './FormError.svelte';
 	import TaskForm from './TaskForm.svelte';
 	import TaskHistory from './TaskHistory.svelte';
-	import { diffDraft, draftFromTask, previewCascade, type DraftField, type TaskDraft } from './draft';
+	import {
+		diffDraft,
+		draftFromTask,
+		previewCascade,
+		type DraftField,
+		type TaskDraft
+	} from './draft';
 
 	let { task }: { task: Task } = $props();
 
@@ -65,7 +71,8 @@
 				role="status"
 			>
 				<span class="text-muted"><Icon name="clock" size="sm" /></span>
-				{cascade.count === 1 ? '1 later task' : `${cascade.count} later tasks`} on this day will shift by
+				{cascade.count === 1 ? '1 later task' : `${cascade.count} later tasks`} on this day will shift
+				by
 				<span class="font-mono text-heading">{formatDuration(cascade.delta)}</span>
 			</p>
 		{/if}
@@ -81,11 +88,18 @@
 			<Icon name="trash" size="sm" />{confirmingDelete ? 'Confirm delete' : 'Delete'}
 		</Button>
 		<div class="ml-auto flex gap-2">
-			<Button size="sm" variant="secondary" onclick={() => dialogs.openLog(task.id)} disabled={pending}>
+			<Button
+				size="sm"
+				variant="secondary"
+				onclick={() => dialogs.openLog(task.id)}
+				disabled={pending}
+			>
 				<Icon name="log" size="sm" />Log
 			</Button>
 			<Button size="sm" variant="ghost" onclick={dialogs.closeAll}>Cancel</Button>
-			<Button size="sm" variant="primary" type="submit" form={formId} disabled={pending}>Save</Button>
+			<Button size="sm" variant="primary" type="submit" form={formId} disabled={pending}
+				>Save</Button
+			>
 		</div>
 	{/snippet}
 </Modal>

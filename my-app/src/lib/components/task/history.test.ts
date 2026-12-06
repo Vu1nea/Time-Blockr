@@ -39,7 +39,10 @@ describe('historyRows', () => {
 			]
 		});
 		expect(rows.map((r) => r.label)).toEqual(['Shifted', 'Logged', 'Edited']);
-		expect(rows[1]).toMatchObject({ changes: ['title: A → B', 'description: — → x'], note: 'done' });
+		expect(rows[1]).toMatchObject({
+			changes: ['title: A → B', 'description: — → x'],
+			note: 'done'
+		});
 		expect(rows[2]).toMatchObject({ from: [540, 600], to: [540, 630] });
 	});
 });

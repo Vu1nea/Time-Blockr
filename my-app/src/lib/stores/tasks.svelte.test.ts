@@ -32,7 +32,11 @@ describe('TaskStore', () => {
 	it('loads and groups tasks by day sorted by start', async () => {
 		const store = new TaskStore(
 			fakeApi({
-				listTasks: vi.fn(async () => [task(2, 'a', 600, 660), task(1, 'a', 60, 120), task(3, 'b', 0, 30)])
+				listTasks: vi.fn(async () => [
+					task(2, 'a', 600, 660),
+					task(1, 'a', 60, 120),
+					task(3, 'b', 0, 30)
+				])
 			})
 		);
 		await store.load('a', 'b');

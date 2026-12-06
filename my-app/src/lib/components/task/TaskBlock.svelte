@@ -37,13 +37,16 @@
 		aria-label="Edit {task.title}, {range}{logged ? ', logged' : ''}"
 		onclick={() => dialogs.openEdit(task.id)}
 	>
-		<span class="flex min-w-0 max-w-full items-center gap-1 text-small leading-tight font-medium text-heading">
+		<span
+			class="flex max-w-full items-center gap-1 text-small leading-tight font-medium text-heading
+				{compact ? 'min-w-[50%] shrink-0' : 'min-w-0'}"
+		>
 			{#if logged}
 				<span class="text-(--cat)"><Icon name="check" size="sm" /></span>
 			{/if}
-			<span class="truncate {logged ? 'line-through decoration-(--cat)/60' : ''}">{task.title}</span>
+			<span class="truncate">{task.title}</span>
 		</span>
-		<span class="figure-caption shrink-0 text-muted tabular-nums">{range}</span>
+		<span class="max-w-full min-w-0 truncate figure-caption text-muted tabular-nums">{range}</span>
 	</button>
 	<IconButton
 		icon="log"

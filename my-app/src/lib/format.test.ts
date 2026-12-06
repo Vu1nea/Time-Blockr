@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { formatDayHeader, formatDayLong, formatHour, formatTimeRange, formatWeekRange } from './format';
+import {
+	formatDayHeader,
+	formatDayLong,
+	formatHour,
+	formatTimeRange,
+	formatWeekRange
+} from './format';
 
 describe('format', () => {
 	it('formats week ranges within and across years', () => {

@@ -11,7 +11,7 @@
 
 <header class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
 	<div class="flex min-w-0 items-baseline gap-4">
-		<h1 class="text-body font-medium tracking-tight text-heading">Time Blockr</h1>
+		<h1 class="font-medium tracking-tight text-body text-heading">Time Blockr</h1>
 		<FigureLabel>Week</FigureLabel>
 		<p class="truncate text-small text-body" aria-live="polite">
 			{formatWeekRange(calendar.weekStart, calendar.weekEnd)}
@@ -32,7 +32,17 @@
 			<FigureLabel class="px-2">Syncing</FigureLabel>
 		{/if}
 		<Button size="sm" onclick={calendar.goToday}>Today</Button>
-		<IconButton icon="chevron-left" label="Previous week" variant="secondary" onclick={calendar.prevWeek} />
-		<IconButton icon="chevron-right" label="Next week" variant="secondary" onclick={calendar.nextWeek} />
+		<IconButton
+			icon="chevron-left"
+			label="Previous week"
+			variant="secondary"
+			onclick={calendar.prevWeek}
+		/>
+		<IconButton
+			icon="chevron-right"
+			label="Next week"
+			variant="secondary"
+			onclick={calendar.nextWeek}
+		/>
 	</div>
 </header>

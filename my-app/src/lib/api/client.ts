@@ -23,7 +23,10 @@ export class ApiError extends Error {
 
 type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE';
 
-export function createApiClient(fetchFn: typeof fetch = (...args) => fetch(...args), base = '/api') {
+export function createApiClient(
+	fetchFn: typeof fetch = (...args) => fetch(...args),
+	base = '/api'
+) {
 	async function request<T>(method: Method, path: string, body?: unknown): Promise<T> {
 		let res: Response;
 		try {

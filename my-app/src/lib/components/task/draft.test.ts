@@ -62,7 +62,12 @@ describe('diffing', () => {
 		expect(diffDraft(task(), draftFromTask(task()))).toEqual({});
 	});
 	it('includes changed content and both times when either changes', () => {
-		const draft = { ...draftFromTask(task()), title: ' Focus ', end: '10:30', color: 'lime' as const };
+		const draft = {
+			...draftFromTask(task()),
+			title: ' Focus ',
+			end: '10:30',
+			color: 'lime' as const
+		};
 		expect(diffDraft(task(), draft)).toEqual({
 			title: 'Focus',
 			color: 'lime',

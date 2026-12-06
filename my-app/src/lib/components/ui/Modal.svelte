@@ -39,12 +39,14 @@
 			tabindex="-1"
 			use:focusTrap={{ onescape: onclose }}
 			transition:scale={{ start: 0.98, duration: 160 }}
-			class="surface-panel flex max-h-[calc(100dvh-2rem)] w-full max-w-(--modal-width) flex-col shadow-(--shadow-overlay)"
+			class="flex max-h-[calc(100dvh-2rem)] w-full max-w-(--modal-width) flex-col surface-panel shadow-(--shadow-overlay)"
 		>
-			<header class="flex items-start justify-between gap-4 border-b border-(--edge-fine) px-6 pt-5 pb-4">
+			<header
+				class="flex items-start justify-between gap-4 border-b border-(--edge-fine) px-6 pt-5 pb-4"
+			>
 				<div class="flex min-w-0 flex-col gap-1">
 					{@render eyebrow?.()}
-					<h2 id="{uid}-title" class="truncate text-body font-medium text-heading">{title}</h2>
+					<h2 id="{uid}-title" class="truncate font-medium text-body text-heading">{title}</h2>
 				</div>
 				<IconButton icon="close" label="Close" onclick={onclose} />
 			</header>

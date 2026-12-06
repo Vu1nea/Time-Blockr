@@ -45,10 +45,12 @@
 
 <Modal open onclose={dialogs.closeAll} title="Log “{task.title}”">
 	{#snippet eyebrow()}
-		<FigureLabel>{formatDayLong(task.day)} · {formatTimeRange(task.startMin, task.endMin)}</FigureLabel>
+		<FigureLabel
+			>{formatDayLong(task.day)} · {formatTimeRange(task.startMin, task.endMin)}</FigureLabel
+		>
 	{/snippet}
 
-	<p class="mb-5 text-body text-body">Any changes before logging?</p>
+	<p class="mb-5 text-body">Any changes before logging?</p>
 
 	<TaskForm
 		id={formId}
@@ -66,7 +68,13 @@
 				bind:checked={pushToNextDay}
 			/>
 		</div>
-		<TextArea id="{formId}-note" label="Note" bind:value={note} rows={2} placeholder="Optional log note" />
+		<TextArea
+			id="{formId}-note"
+			label="Note"
+			bind:value={note}
+			rows={2}
+			placeholder="Optional log note"
+		/>
 	</TaskForm>
 	<FormError message={error} />
 

@@ -14,7 +14,8 @@ const BASE =
 	'focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-heading';
 
 const VARIANTS: Record<ButtonVariant, string> = {
-	primary: 'bg-button text-canvas border border-button hover:bg-button-hover hover:border-button-hover',
+	primary:
+		'bg-button text-canvas border border-button hover:bg-button-hover hover:border-button-hover',
 	secondary:
 		'bg-(--wash-soft) text-heading shadow-secondary backdrop-blur-[var(--overlay-blur)] hover:bg-hover-wash active:bg-hover-wash',
 	ghost: 'bg-transparent text-muted hover:text-heading hover:bg-(--wash-soft)',

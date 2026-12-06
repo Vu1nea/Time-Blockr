@@ -27,14 +27,11 @@ export class TaskStore {
 
 	/** Tasks grouped by day, each list sorted by start time. */
 	readonly byDay = $derived.by(() => {
-		const map = new Map<IsoDay, Task[]>();
-		for (const task of this.#tasks.values()) {
-			const list = map.get(task.day);
-			if (list) list.push(task);
-			else map.set(task.day, [task]);
-		}
-		for (const list of map.values()) list.sort((a, b) => a.startMin - b.startMin || a.id - b.id);
-		return map;
+		const groups: Record<IsoDay, Task[]> = {};
+		for (const task of this.#tasks.values()) (groups[task.day] ??= []).push(task);
+		for (const list of Object.values(groups))
+			list.sort((a, b) => a.startMin - b.startMin || a.id - b.id);
+		return groups;
 	});
 
 	constructor(api: ApiClient) {
@@ -46,7 +43,7 @@ export class TaskStore {
 	}
 
 	tasksOn(day: IsoDay): Task[] {
-		return this.byDay.get(day) ?? [];
+		return this.byDay[day] ?? [];
 	}
 
 	upsertMany(tasks: readonly Task[]): void {

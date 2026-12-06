@@ -2,7 +2,8 @@
  * Pure calendar geometry: minutes <-> pixels, block placement and overlap lanes.
  * Vertical sizes are expressed against the `--cal-hour-height` token so CSS owns the scale.
  */
-import type { Minutes } from '$lib/domain/task';
+import type { IsoDay, Minutes } from '$lib/domain/task';
+import { toIsoDay } from '$lib/domain/time';
 
 export const MINUTES_PER_HOUR = 60;
 export const MINUTES_PER_DAY = 1440;
@@ -95,4 +96,9 @@ export function minutesOffset(min: Minutes): string {
 /** Minutes since local midnight for `d`. */
 export function minutesOfDay(d: Date): Minutes {
 	return d.getHours() * MINUTES_PER_HOUR + d.getMinutes();
+}
+
+/** Snapshot of the local clock: today's IsoDay and minutes since midnight. */
+export function clockNow(d: Date = new Date()): { day: IsoDay; min: Minutes } {
+	return { day: toIsoDay(d), min: minutesOfDay(d) };
 }

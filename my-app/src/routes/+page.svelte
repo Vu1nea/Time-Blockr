@@ -20,7 +20,9 @@
 	});
 </script>
 
-<main class="mx-auto flex h-dvh max-w-shell flex-col gap-4 px-4 py-4 sm:px-(--shell-pad-x-sm) lg:px-(--shell-pad-x)">
+<main
+	class="mx-auto flex h-dvh max-w-shell flex-col gap-4 px-4 py-4 sm:px-(--shell-pad-x-sm) lg:px-(--shell-pad-x)"
+>
 	<CalendarHeader />
 	<WeekGrid />
 </main>
