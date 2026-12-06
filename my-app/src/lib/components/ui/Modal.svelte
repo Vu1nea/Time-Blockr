@@ -28,7 +28,7 @@
 
 {#if open}
 	<div
-		class="fixed inset-0 z-(--z-modal) grid place-items-center overflow-y-auto bg-(--overlay-backdrop) p-4 backdrop-blur-[var(--overlay-blur)]"
+		class="fixed inset-0 z-(--z-modal) grid place-items-center overflow-y-auto overscroll-contain bg-(--overlay-backdrop) p-4 backdrop-blur-[var(--overlay-blur)]"
 		transition:fade={{ duration: 120 }}
 		onpointerdown={(e) => e.target === e.currentTarget && onclose()}
 		role="presentation"
@@ -50,7 +50,9 @@
 				</div>
 				<IconButton icon="close" label="Close" onclick={onclose} />
 			</header>
-			<div class="min-h-0 flex-1 overflow-y-auto px-6 py-5">
+			<!-- `relative` makes the scroller the containing block for absolutely positioned content (e.g.
+			     sr-only labels), so it can never stretch the backdrop and scroll the dialog off screen. -->
+			<div class="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-5">
 				{@render children()}
 			</div>
 			{#if footer}
