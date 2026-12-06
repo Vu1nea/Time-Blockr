@@ -6,5 +6,5 @@ export const BADGE_TONES: Record<BadgeTone, string> = {
 	positive: 'text-complete',
 	attention: 'text-attention',
 	danger: 'text-danger',
-	info: 'text-ready'
+	info: 'text-info'
 };

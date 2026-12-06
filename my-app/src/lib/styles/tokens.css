@@ -34,7 +34,9 @@
 	--color-attention: #f2b84b;
 
 	/* Day stages (status markers in day headers and reviews) */
-	--color-ready: var(--color-proof-blue);
+	--color-launch: #fb8c3c;
+	--color-ready: var(--color-launch);
+	--color-info: var(--color-proof-blue);
 	--color-complete: var(--color-cat-teal);
 
 	/* Category colors — keys match CATEGORY_COLORS in domain/task.ts */
@@ -47,8 +49,7 @@
 	--color-cat-teal: #4cc9b0;
 
 	/* Typography */
-	--font-sans:
-		'Inter Variable', 'SF Pro Display', -apple-system, system-ui, 'Segoe UI', Roboto, sans-serif;
+	--font-sans: 'Nunito', -apple-system, system-ui, 'Segoe UI', Roboto, sans-serif;
 	--font-mono: 'Berkeley Mono', 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 
 	--text-figure: 12px;

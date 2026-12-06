@@ -1,14 +1,12 @@
 <script lang="ts">
 	import Button from '$lib/components/ui/Button.svelte';
 	import Callout from '$lib/components/ui/Callout.svelte';
-	import FigureLabel from '$lib/components/ui/FigureLabel.svelte';
 	import Icon from '$lib/components/ui/Icon.svelte';
 	import Modal from '$lib/components/ui/Modal.svelte';
 	import Toggle from '$lib/components/ui/Toggle.svelte';
 	import type { OverlapPolicy } from '$lib/domain/schedule';
 	import type { Task } from '$lib/domain/task';
 	import { formatDuration } from '$lib/domain/time';
-	import { formatDayLong, formatTimestamp } from '$lib/format';
 	import { getAppContext } from '$lib/stores/context';
 	import FormError from '$lib/components/ui/FormError.svelte';
 	import { logAction } from './log-action';
@@ -98,14 +96,7 @@
 	}
 </script>
 
-<Modal open onclose={dialogs.closeAll} title="Edit block">
-	{#snippet eyebrow()}
-		<FigureLabel>
-			{formatDayLong(task.day)}{#if task.loggedAt}
-				· Logged {formatTimestamp(task.loggedAt)}{/if}
-		</FigureLabel>
-	{/snippet}
-
+<Modal open onclose={dialogs.closeAll} title="Edit block" bordered={false}>
 	<TaskForm id={formId} bind:draft fields={FIELDS} onsubmit={save}>
 		{#if preview}
 			<Callout role="group">
