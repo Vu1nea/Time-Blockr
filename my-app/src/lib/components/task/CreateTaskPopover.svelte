@@ -5,7 +5,7 @@
 	import type { CreateRequest } from '$lib/stores/dialogs.svelte';
 	import { formatDayLong } from '$lib/format';
 	import { getAppContext } from '$lib/stores/context';
-	import FormError from './FormError.svelte';
+	import FormError from '$lib/components/ui/FormError.svelte';
 	import TaskForm from './TaskForm.svelte';
 	import { draftToNewTask, emptyDraft, type DraftField, type TaskDraft } from './draft';
 

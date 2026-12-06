@@ -2,6 +2,7 @@
 	import { createApiClient } from '$lib/api/client';
 	import CalendarHeader from '$lib/components/calendar/CalendarHeader.svelte';
 	import WeekGrid from '$lib/components/calendar/WeekGrid.svelte';
+	import DayDialogs from '$lib/components/day/DayDialogs.svelte';
 	import TaskDialogs from '$lib/components/task/TaskDialogs.svelte';
 	import { CalendarView } from '$lib/stores/calendar.svelte';
 	import { setAppContext } from '$lib/stores/context';
@@ -39,3 +40,4 @@
 </main>
 
 <TaskDialogs />
+<DayDialogs />

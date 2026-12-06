@@ -19,7 +19,7 @@ export type TaskMutationListener = (days: IsoDay[]) => void;
 export class TaskStore extends StoreBase {
 	readonly #api: ApiClient;
 	readonly #tasks = new SvelteMap<number, Task>();
-	readonly #listeners = new Set<TaskMutationListener>();
+	#listeners: TaskMutationListener[] = [];
 
 	/** Tasks grouped by day, each list sorted by start time. */
 	readonly byDay = $derived.by(() => {
@@ -49,9 +49,9 @@ export class TaskStore extends StoreBase {
 
 	/** Subscribe to successful mutations (e.g. to refresh day-level state). Returns an unsubscribe. */
 	onMutate(listener: TaskMutationListener): () => void {
-		this.#listeners.add(listener);
+		this.#listeners = [...this.#listeners, listener];
 		return () => {
-			this.#listeners.delete(listener);
+			this.#listeners = this.#listeners.filter((l) => l !== listener);
 		};
 	}
 
@@ -110,14 +110,9 @@ export class TaskStore extends StoreBase {
 
 	/** Upsert tasks; returns every day they were on before or are on now. */
 	#commit(tasks: readonly Task[]): IsoDay[] {
-		const days = new Set<IsoDay>();
-		for (const t of tasks) {
-			const previous = this.#tasks.get(t.id);
-			if (previous) days.add(previous.day);
-			days.add(t.day);
-		}
+		const days = tasks.flatMap((t) => [this.#tasks.get(t.id)?.day ?? t.day, t.day]);
 		this.upsertMany(tasks);
-		return [...days];
+		return days.filter((d, i) => days.indexOf(d) === i);
 	}
 
 	/** Run a mutation via `run`, then tell listeners which days changed. */
