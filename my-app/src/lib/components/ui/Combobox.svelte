@@ -14,6 +14,7 @@
 		options,
 		findActive = exactMatch,
 		normalize,
+		onchange,
 		describedBy,
 		invalid = false,
 		disabled = false,
@@ -28,6 +29,11 @@
 		findActive?: (text: string, options: readonly ComboboxOption[]) => number;
 		/** Canonicalise typed text on blur/Enter (return unchanged text when it can't). */
 		normalize?: (text: string) => string;
+		/**
+		 * Fires once per committed change (pick, Enter, blur) — never per keystroke — with the
+		 * previously committed value, so callers can react to the edit as a whole.
+		 */
+		onchange?: (value: string, previous: string) => void;
 		describedBy?: string;
 		invalid?: boolean;
 		disabled?: boolean;
@@ -78,8 +84,20 @@
 		active = -1;
 	}
 
+	/** Value as of focus or the last commit; baseline for `onchange`. */
+	let committed = '';
+
 	function commit(text: string) {
 		value = normalize ? normalize(text) : text;
+		if (value === committed) return;
+		const previous = committed;
+		committed = value;
+		onchange?.(value, previous);
+	}
+
+	function onfocus() {
+		committed = value;
+		show();
 	}
 
 	function choose(i: number) {
@@ -165,7 +183,7 @@
 	aria-invalid={invalid}
 	aria-describedby={describedBy}
 	class="input-control {extra}"
-	onfocus={show}
+	{onfocus}
 	onclick={show}
 	{@attach keyboard}
 	{oninput}
