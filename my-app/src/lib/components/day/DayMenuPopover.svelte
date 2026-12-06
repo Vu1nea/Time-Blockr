@@ -1,6 +1,5 @@
 <script lang="ts">
 	import Button from '$lib/components/ui/Button.svelte';
-	import FigureLabel from '$lib/components/ui/FigureLabel.svelte';
 	import FormError from '$lib/components/ui/FormError.svelte';
 	import Icon from '$lib/components/ui/Icon.svelte';
 	import Popover from '$lib/components/ui/Popover.svelte';
@@ -31,10 +30,10 @@
 	anchor={request.anchor}
 	onclose={dialogs.closeAll}
 	label="Plan for {formatDayLong(request.day)}"
+	borderless
 >
 	<div class="mb-3 flex items-baseline justify-between gap-2">
 		<h2 class="text-small font-medium text-heading">Ready</h2>
-		<FigureLabel>{formatDayLong(request.day)}</FigureLabel>
 	</div>
 	<p class="flex items-center gap-1.5 text-small text-body">
 		<span class="text-ready"><Icon name="rocket" size="sm" /></span>

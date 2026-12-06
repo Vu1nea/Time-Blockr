@@ -96,7 +96,7 @@
 	}
 </script>
 
-<Modal open onclose={dialogs.closeAll} title="Edit block" bordered={false}>
+<Modal open onclose={dialogs.closeAll} title="Edit block">
 	<TaskForm id={formId} bind:draft fields={FIELDS} onsubmit={save}>
 		{#if preview}
 			<Callout role="group">

@@ -1,13 +1,12 @@
 <script lang="ts">
 	import Button from '$lib/components/ui/Button.svelte';
-	import FigureLabel from '$lib/components/ui/FigureLabel.svelte';
 	import Icon from '$lib/components/ui/Icon.svelte';
 	import Modal from '$lib/components/ui/Modal.svelte';
 	import TextArea from '$lib/components/ui/TextArea.svelte';
 	import Toggle from '$lib/components/ui/Toggle.svelte';
 	import type { Task } from '$lib/domain/task';
 	import { addDays } from '$lib/domain/time';
-	import { formatDayLong, formatTimeRange } from '$lib/format';
+	import { formatDayLong } from '$lib/format';
 	import { getAppContext } from '$lib/stores/context';
 	import FormError from '$lib/components/ui/FormError.svelte';
 	import TaskForm from './TaskForm.svelte';
@@ -44,12 +43,6 @@
 </script>
 
 <Modal open onclose={dialogs.closeAll} title="Log “{task.title}”">
-	{#snippet eyebrow()}
-		<FigureLabel
-			>{formatDayLong(task.day)} · {formatTimeRange(task.startMin, task.endMin)}</FigureLabel
-		>
-	{/snippet}
-
 	<p class="mb-5 text-body">Any changes before logging?</p>
 
 	<TaskForm

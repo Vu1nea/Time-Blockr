@@ -48,11 +48,7 @@
 	{/if}
 {/snippet}
 
-<Modal open onclose={dialogs.closeAll} title="Day review">
-	{#snippet eyebrow()}
-		<FigureLabel>{formatDayLong(day)}</FigureLabel>
-	{/snippet}
-
+<Modal open onclose={dialogs.closeAll} title="Day review · {formatDayLong(day)}">
 	{#await review}
 		<p class="text-small text-faint">Loading review…</p>
 	{:then { plan, rows }}
@@ -88,7 +84,7 @@
 						{#each rows.map(reviewRowView) as r (r.key)}
 							<li class="flex flex-col gap-2 border-t border-(--edge-fine) py-3">
 								<div class="flex items-center justify-between gap-2">
-									<Badge tone={r.badge.tone}>{r.badge.label}</Badge>
+									{#if r.kind === 'on-plan'}<span></span>{:else}<Badge tone={r.badge.tone}>{r.badge.label}</Badge>{/if}
 									{#if r.logged !== null}
 										<span
 											class="flex items-center gap-1 figure-caption {r.logged ? 'text-body' : ''}"

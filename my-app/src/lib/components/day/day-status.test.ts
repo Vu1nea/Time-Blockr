@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { DayLogStatus, DayStage } from '$lib/domain/day';
-import { dayHeaderStatus, dayStatusControl } from './day-status';
+import {
+	celebrationFor,
+	dayHeaderStatus,
+	dayStatusControl,
+	type DayHeaderStatus
+} from './day-status';
 
 describe('dayHeaderStatus', () => {
 	const cases: [DayLogStatus, DayStage, string][] = [
@@ -37,5 +42,33 @@ describe('dayStatusControl', () => {
 			label: 'Mark Dec 5 ready'
 		});
 		expect(dayStatusControl('none', '2026-12-05', 0)).toBeNull();
+	});
+});
+
+describe('celebrationFor', () => {
+	const snap = (status: DayHeaderStatus, settled = true, day = '2026-12-07') => ({
+		day,
+		status,
+		settled
+	});
+
+	it('launches when a planning day is marked ready', () => {
+		expect(celebrationFor(snap('mark-ready'), snap('ready'))).toBe('launch');
+	});
+	it('lands when a day becomes complete, from any status', () => {
+		expect(celebrationFor(snap('ready'), snap('complete'))).toBe('land');
+		expect(celebrationFor(snap('mark-ready'), snap('complete'))).toBe('land');
+		expect(celebrationFor(snap('overdue'), snap('complete'))).toBe('land');
+	});
+	it('stays still without a real, user-caused transition', () => {
+		expect(celebrationFor(null, snap('ready'))).toBeNull(); // first render
+		expect(celebrationFor(snap('ready'), snap('ready'))).toBeNull();
+		expect(celebrationFor(snap('complete'), snap('ready'))).toBeNull(); // unlogging back to ready
+		expect(celebrationFor(snap('mark-ready', true, '2026-12-06'), snap('ready'))).toBeNull(); // week nav
+	});
+	it('never animates while a load is in flight on either side', () => {
+		expect(celebrationFor(snap('mark-ready', false), snap('ready'))).toBeNull();
+		expect(celebrationFor(snap('mark-ready'), snap('ready', false))).toBeNull();
+		expect(celebrationFor(snap('none', false), snap('complete'))).toBeNull();
 	});
 });
