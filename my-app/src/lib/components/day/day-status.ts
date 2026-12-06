@@ -64,7 +64,7 @@ export function dayStatusControl(
 		case 'ready':
 			return {
 				status,
-				icon: 'ready',
+				icon: 'rocket',
 				label: `${d}: ready, plan options`,
 				variant: 'tinted',
 				class: 'text-ready',
@@ -73,7 +73,7 @@ export function dayStatusControl(
 		case 'mark-ready':
 			return {
 				status,
-				icon: 'ring',
+				icon: 'clipboard',
 				label: `Mark ${d} ready`,
 				variant: 'ghost',
 				class:
