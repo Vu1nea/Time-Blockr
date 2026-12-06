@@ -62,10 +62,15 @@ export interface LogTaskInput {
 	note?: string;
 }
 
-/** Row in `task_logs`: one entry each time a task is logged. */
+/** What a `task_logs` row records: the task being logged, or that log being undone. */
+export type LogAction = 'log' | 'unlog';
+
+/** Row in `task_logs`: one entry each time a task is logged or unlogged. */
 export interface TaskLogEntry {
 	id: number;
 	taskId: number;
+	action: LogAction;
+	/** When the action happened. */
 	loggedAt: string;
 	note: string;
 	/** Before/after of every field changed while logging. */

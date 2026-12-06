@@ -41,6 +41,10 @@ export const MIGRATIONS: readonly string[] = [
 		new_end_min    INTEGER NOT NULL
 	);
 	CREATE INDEX idx_time_changes_task ON time_changes (task_id);
+	`,
+	/* 2: unlogging — task_logs rows record either a log or an unlog */ `
+	ALTER TABLE task_logs
+		ADD COLUMN action TEXT NOT NULL DEFAULT 'log' CHECK (action IN ('log', 'unlog'));
 	`
 ];
 

@@ -58,6 +58,7 @@ export function createApiClient(
 		deleteTask: (id: number) => request<{ ok: true }>('DELETE', `/tasks/${id}`),
 		logTask: (id: number, input: LogTaskInput) =>
 			request<MutationResult>('POST', `/tasks/${id}/log`, input),
+		unlogTask: (id: number) => request<MutationResult>('DELETE', `/tasks/${id}/log`),
 		getHistory: (id: number) => request<TaskHistory>('GET', `/tasks/${id}/history`)
 	};
 }

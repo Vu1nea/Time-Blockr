@@ -1,3 +1,4 @@
+import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
 import { createDatabase, transaction } from './connection';
 import { MIGRATIONS, migrate } from './migrations';
@@ -17,6 +18,20 @@ describe('createDatabase', () => {
 	it('is idempotent when migrating again', () => {
 		const db = createDatabase(':memory:');
 		expect(migrate(db)).toBe(MIGRATIONS.length);
+	});
+
+	it('upgrades a v1 database: existing log rows become log actions', () => {
+		const db = new DatabaseSync(':memory:');
+		migrate(db, MIGRATIONS.slice(0, 1));
+		db.exec(
+			"INSERT INTO tasks (day,title,color,start_min,end_min,logged_at,created_at,updated_at) VALUES ('2026-01-01','t','blue',0,60,'x','x','x')"
+		);
+		db.exec("INSERT INTO task_logs (task_id,logged_at) VALUES (1,'x')");
+		expect(migrate(db)).toBe(MIGRATIONS.length);
+		expect(db.prepare('SELECT action FROM task_logs').all()).toEqual([{ action: 'log' }]);
+		expect(() =>
+			db.exec("INSERT INTO task_logs (task_id,logged_at,action) VALUES (1,'x','bogus')")
+		).toThrow();
 	});
 
 	it('rejects invalid reason values in time_changes', () => {

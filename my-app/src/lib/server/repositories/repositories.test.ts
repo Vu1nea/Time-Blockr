@@ -66,7 +66,7 @@ describe('SqliteTaskRepository', () => {
 		const t = tasks.insert(input('2026-12-05', 540, 600), NOW);
 		const logs = new SqliteTaskLogRepository(db);
 		const changes = new SqliteTimeChangeRepository(db);
-		logs.insert({ taskId: t.id, loggedAt: NOW, note: '', changes: {} });
+		logs.insert({ taskId: t.id, action: 'log', loggedAt: NOW, note: '', changes: {} });
 		changes.insert({
 			taskId: t.id,
 			changedAt: NOW,
@@ -90,6 +90,7 @@ describe('log and time-change repositories', () => {
 		const logs = new SqliteTaskLogRepository(db);
 		const entry = logs.insert({
 			taskId: t.id,
+			action: 'unlog',
 			loggedAt: NOW,
 			note: 'done',
 			changes: { day: { from: '2026-12-05', to: '2026-12-06' } }
