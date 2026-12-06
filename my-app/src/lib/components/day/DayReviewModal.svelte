@@ -48,11 +48,7 @@
 	{/if}
 {/snippet}
 
-<Modal open onclose={dialogs.closeAll} title="Day review">
-	{#snippet eyebrow()}
-		<FigureLabel>{formatDayLong(day)}</FigureLabel>
-	{/snippet}
-
+<Modal open onclose={dialogs.closeAll} title="Day review · {formatDayLong(day)}">
 	{#await review}
 		<p class="text-small text-faint">Loading review…</p>
 	{:then { plan, rows }}
