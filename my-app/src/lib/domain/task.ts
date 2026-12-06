@@ -3,6 +3,8 @@
  * Keep this file free of runtime dependencies on either side.
  */
 
+import type { ScheduleOptions } from './schedule';
+
 /** ISO calendar day, `YYYY-MM-DD`. */
 export type IsoDay = string;
 
@@ -45,6 +47,12 @@ export interface TaskTimePatch {
 }
 
 export type TaskPatch = TaskContentPatch & Partial<TaskTimePatch>;
+
+/**
+ * PATCH body: the patch plus how a time change treats later tasks (see domain/schedule.ts).
+ * Omitted options default to DEFAULT_SCHEDULE_OPTIONS.
+ */
+export type UpdateTaskInput = TaskPatch & { schedule?: Partial<ScheduleOptions> };
 
 export interface LogTaskInput {
 	/** Changes confirmed by the user in the log dialog (may be empty). */

@@ -4,6 +4,9 @@
  */
 import type { IsoDay, Minutes } from './task';
 
+/** Length of a calendar day in minutes; times run 0..MINUTES_PER_DAY. */
+export const MINUTES_PER_DAY = 1440;
+
 const ISO_DAY_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const TIME_RE = /^(\d{1,2}):(\d{2})$/;
 

@@ -7,6 +7,9 @@
  * Day change + time change in one PATCH: the cascade runs on the day the task ENDS UP on, using that
  * day's other tasks and the edited task's previous `endMin` as the threshold. A day change without a
  * time change simply moves the task (no cascade, no `time_changes` row).
+ *
+ * The PATCH body's `schedule` options choose whether later tasks shift and whether a shifted task
+ * that lands on another is placed right after it (see `planSchedule` in domain/schedule.ts).
  */
 import type {
 	MutationResult,
@@ -27,7 +30,7 @@ import {
 	type TaskUpdate,
 	type TimeChangeRepository
 } from '../repositories';
-import { planCascade } from '../tasks/cascade';
+import { planSchedule } from '$lib/domain/schedule';
 import { diffFields } from '../tasks/diff';
 import { NotFoundError } from '../tasks/errors';
 import {
@@ -36,7 +39,8 @@ import {
 	validateLogInput,
 	validateNewTask,
 	validatePatch,
-	validateRange
+	validateRange,
+	validateScheduleOptions
 } from '../tasks/validation';
 
 export interface TaskServiceDeps {
@@ -77,6 +81,7 @@ export class TaskService {
 	update(id: unknown, input: unknown): MutationResult {
 		const taskId = parseId(id);
 		const patch = validatePatch(input);
+		const options = validateScheduleOptions((input as { schedule?: unknown }).schedule);
 
 		return this.deps.transaction(() => {
 			const before = this.require(taskId);
@@ -92,12 +97,13 @@ export class TaskService {
 			const at = this.now();
 			const targetDay = content.day ?? before.day;
 			const plan = timeChanged
-				? planCascade(
+				? planSchedule(
 						[...this.deps.tasks.listByDay(targetDay).filter((t) => t.id !== taskId), before],
 						taskId,
 						newStart,
-						newEnd
-					)
+						newEnd,
+						options
+					).changes
 				: [];
 
 			const fields: TaskUpdate = { ...content, startMin: newStart, endMin: newEnd };
