@@ -23,7 +23,15 @@ describe('isIsoDay', () => {
 		expect(isIsoDay('2024-02-29')).toBe(true);
 	});
 	it('rejects malformed or impossible days', () => {
-		for (const s of ['2026-2-28', '2026-02-30', '2025-02-29', '2026-13-01', 'abc', '', '2026-01-01T00:00']) {
+		for (const s of [
+			'2026-2-28',
+			'2026-02-30',
+			'2025-02-29',
+			'2026-13-01',
+			'abc',
+			'',
+			'2026-01-01T00:00'
+		]) {
 			expect(isIsoDay(s)).toBe(false);
 		}
 	});
