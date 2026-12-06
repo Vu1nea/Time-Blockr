@@ -4,6 +4,8 @@
  */
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 export type ButtonSize = 'md' | 'sm';
+/** Icon-only pills additionally come in `xs` for in-block affordances. */
+export type IconButtonSize = ButtonSize | 'xs';
 
 const BASE =
 	'inline-flex shrink-0 select-none items-center justify-center gap-1.5 rounded-pill font-medium whitespace-nowrap ' +
@@ -20,19 +22,20 @@ const VARIANTS: Record<ButtonVariant, string> = {
 };
 
 const SIZES: Record<ButtonSize, string> = {
-	md: 'h-(--control-h) px-(--control-pad-x) text-button',
+	md: 'h-(--control-h) px-(--control-pad-x) text-action',
 	sm: 'h-(--control-h-sm) px-(--control-pad-x-sm) text-small tracking-normal'
 };
 
-const ICON_SIZES: Record<ButtonSize, string> = {
+const ICON_SIZES: Record<IconButtonSize, string> = {
 	md: 'size-(--control-h)',
-	sm: 'size-(--control-h-sm)'
+	sm: 'size-(--control-h-sm)',
+	xs: 'size-(--control-h-xs)'
 };
 
 export function buttonClass(variant: ButtonVariant, size: ButtonSize, extra = ''): string {
 	return [BASE, VARIANTS[variant], SIZES[size], extra].join(' ');
 }
 
-export function iconButtonClass(variant: ButtonVariant, size: ButtonSize, extra = ''): string {
+export function iconButtonClass(variant: ButtonVariant, size: IconButtonSize, extra = ''): string {
 	return [BASE, VARIANTS[variant], ICON_SIZES[size], extra].join(' ');
 }
