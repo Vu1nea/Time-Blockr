@@ -33,6 +33,23 @@ describe('api client', () => {
 		});
 	});
 
+	it('calls the day endpoints', async () => {
+		const f = mockFetch(200, { days: [] });
+		const api = createApiClient(f);
+		await api.listDays('2026-12-06', '2026-12-12');
+		await api.setDayStage('2026-12-06', 'ready');
+		await api.getDayReview('2026-12-06');
+		await expect(api.getOverdueDays('2026-12-06')).resolves.toEqual({ days: [] });
+		const calls = f.mock.calls as unknown as [string, RequestInit][];
+		expect(calls.map(([url, init]) => [init.method, url])).toEqual([
+			['GET', '/api/days?from=2026-12-06&to=2026-12-12'],
+			['PUT', '/api/days/2026-12-06/stage'],
+			['GET', '/api/days/2026-12-06/review'],
+			['GET', '/api/days/overdue?before=2026-12-06']
+		]);
+		expect(calls[1][1].body).toBe(JSON.stringify({ stage: 'ready' }));
+	});
+
 	it('surfaces server error messages', async () => {
 		const api = createApiClient(mockFetch(400, { message: 'title required' }));
 		await expect(api.createTask({} as never)).rejects.toEqual(new ApiError('title required', 400));

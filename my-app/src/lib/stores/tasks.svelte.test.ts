@@ -79,4 +79,40 @@ describe('TaskStore', () => {
 		await store.remove(1);
 		expect(store.get(1)).toBeUndefined();
 	});
+
+	it('notifies mutation listeners with the days before and after', async () => {
+		const store = new TaskStore(
+			fakeApi({
+				updateTask: vi.fn(async () => ({
+					task: task(1, 'b', 60, 120),
+					affected: [task(2, 'c', 0, 30)]
+				}))
+			})
+		);
+		store.upsertMany([task(1, 'a', 60, 120), task(2, 'c', 0, 30)]);
+		const listener = vi.fn();
+		const off = store.onMutate(listener);
+		await store.update(1, { day: 'b' });
+		expect(listener).toHaveBeenCalledWith(['a', 'b', 'c']);
+		await store.remove(1);
+		expect(listener).toHaveBeenLastCalledWith(['b']);
+		off();
+		await store.remove(2);
+		expect(listener).toHaveBeenCalledTimes(2);
+	});
+
+	it('does not notify listeners when a mutation fails', async () => {
+		const store = new TaskStore(
+			fakeApi({
+				createTask: vi.fn(async () => {
+					throw new Error('nope');
+				})
+			})
+		);
+		const listener = vi.fn();
+		store.onMutate(listener);
+		expect(await store.create({} as never)).toBeNull();
+		expect(store.error).toBe('nope');
+		expect(listener).not.toHaveBeenCalled();
+	});
 });

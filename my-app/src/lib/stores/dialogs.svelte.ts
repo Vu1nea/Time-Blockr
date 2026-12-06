@@ -11,10 +11,18 @@ export interface CreateRequest {
 	anchor: HTMLElement;
 }
 
+/** The ready-day popover, anchored to the day's header status control. */
+export interface DayMenuRequest {
+	day: IsoDay;
+	anchor: HTMLElement;
+}
+
 export class DialogState {
 	create = $state<CreateRequest | null>(null);
 	editId = $state<number | null>(null);
 	logId = $state<number | null>(null);
+	dayMenu = $state<DayMenuRequest | null>(null);
+	reviewDay = $state<IsoDay | null>(null);
 
 	openCreate(req: CreateRequest) {
 		this.closeAll();
@@ -28,9 +36,19 @@ export class DialogState {
 		this.closeAll();
 		this.logId = id;
 	}
+	openDayMenu(req: DayMenuRequest) {
+		this.closeAll();
+		this.dayMenu = req;
+	}
+	openDayReview(day: IsoDay) {
+		this.closeAll();
+		this.reviewDay = day;
+	}
 	closeAll = () => {
 		this.create = null;
 		this.editId = null;
 		this.logId = null;
+		this.dayMenu = null;
+		this.reviewDay = null;
 	};
 }

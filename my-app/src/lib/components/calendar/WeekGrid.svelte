@@ -1,8 +1,8 @@
 <script lang="ts">
-	import FigureLabel from '$lib/components/ui/FigureLabel.svelte';
-	import { formatDayHeader, formatWeekRange } from '$lib/format';
+	import { formatWeekRange } from '$lib/format';
 	import { getAppContext } from '$lib/stores/context';
 	import DayColumn from './DayColumn.svelte';
+	import DayHeader from './DayHeader.svelte';
 	import TimeGutter from './TimeGutter.svelte';
 	import { minutesToPx, MINUTES_PER_HOUR } from './layout';
 
@@ -34,18 +34,7 @@
 	>
 		<div class="sticky left-0 z-(--z-sticky) bg-frame" aria-hidden="true"></div>
 		{#each calendar.days as day (day)}
-			{@const head = formatDayHeader(day)}
-			{@const isToday = day === calendar.today}
-			<div
-				class="flex min-w-0 items-center gap-2 overflow-hidden border-l border-(--edge-fine) px-3"
-			>
-				<FigureLabel class={isToday ? 'text-heading' : ''}>{head.weekday}</FigureLabel>
-				<span
-					class="grid h-6 min-w-6 place-items-center rounded-pill px-1.5 text-small font-medium tabular-nums
-						{isToday ? 'bg-button text-canvas' : 'text-body'}"
-					aria-current={isToday ? 'date' : undefined}>{head.date}</span
-				>
-			</div>
+			<DayHeader {day} />
 		{/each}
 	</div>
 
