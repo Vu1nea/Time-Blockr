@@ -7,7 +7,7 @@
 </script>
 
 <span
-	class="inline-flex h-5 items-center rounded-chip border border-(--edge-fine) bg-(--wash-soft) px-1.5 figure-caption {BADGE_TONES[
+	class="inline-flex h-5 items-center rounded-chip bg-(--wash-soft) px-1.5 figure-caption {BADGE_TONES[
 		tone
 	]}">{@render children()}</span
 >
