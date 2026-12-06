@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Task } from '$lib/domain/task';
 import {
+	draftTimes,
 	diffContent,
 	diffDraft,
 	draftFromTask,
@@ -29,13 +30,16 @@ describe('emptyDraft', () => {
 	it('defaults to a one-hour block', () => {
 		expect(emptyDraft('2026-12-07', 9 * 60, 'x')).toMatchObject({
 			day: '2026-12-07',
-			start: '09:00',
-			end: '10:00',
+			start: '9:00 AM',
+			end: '10:00 AM',
 			title: 'x'
 		});
 	});
 	it('clamps at the end of the day', () => {
-		expect(emptyDraft('2026-12-07', 23 * 60 + 30)).toMatchObject({ start: '23:30', end: '24:00' });
+		expect(emptyDraft('2026-12-07', 23 * 60 + 30)).toMatchObject({
+			start: '11:30 PM',
+			end: '12:00 AM'
+		});
 	});
 });
 
@@ -48,9 +52,17 @@ describe('validateDraft', () => {
 		expect(validateDraft({ ...ok, title: '  ' }, []).title).toBeDefined();
 	});
 	it('checks time format and order only when time is shown', () => {
-		expect(validateDraft({ ...ok, start: '9' }, ['time']).start).toBeDefined();
+		expect(validateDraft({ ...ok, start: 'nine' }, ['time']).start).toBeDefined();
 		expect(validateDraft({ ...ok, end: '08:00' }, ['time']).end).toBe('End must be after start');
 		expect(isValid(validateDraft({ ...ok, end: '08:00' }, []))).toBe(true);
+	});
+	it('accepts typed 12h/24h input and midnight as an end', () => {
+		expect(isValid(validateDraft({ ...ok, start: '930p', end: '12:00 AM' }, ['time']))).toBe(true);
+		expect(draftTimes({ start: '930p', end: '12:00 AM' })).toEqual({
+			startMin: 1290,
+			endMin: 1440
+		});
+		expect(draftTimes({ start: '21:30', end: '11pm' })).toEqual({ startMin: 1290, endMin: 1380 });
 	});
 	it('checks the day when shown', () => {
 		expect(validateDraft({ ...ok, day: '2026-02-30' }, ['day']).day).toBeDefined();

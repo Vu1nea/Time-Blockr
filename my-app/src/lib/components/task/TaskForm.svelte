@@ -5,7 +5,7 @@
 	import TextArea from '$lib/components/ui/TextArea.svelte';
 	import TextField from '$lib/components/ui/TextField.svelte';
 	import TimeField from '$lib/components/ui/TimeField.svelte';
-	import { isValid, validateDraft, type DraftField, type TaskDraft } from './draft';
+	import { draftTimes, isValid, validateDraft, type DraftField, type TaskDraft } from './draft';
 
 	/**
 	 * The one task form. Create popover, edit modal and log dialog configure it via `fields`;
@@ -88,6 +88,8 @@
 					id="{id}-end"
 					label="End"
 					bind:value={draft.end}
+					after={draftTimes(draft).startMin}
+					endOfDay
 					error={errors.end}
 					disabled={disabled.time}
 				/>

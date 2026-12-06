@@ -12,16 +12,16 @@ import type {
 	TaskContentPatch,
 	TaskPatch
 } from '$lib/domain/task';
-import { formatMinutes, isIsoDay, parseTime } from '$lib/domain/time';
+import { formatClock, isIsoDay, parseClock } from '$lib/domain/time';
 import { MINUTES_PER_DAY } from '$lib/components/calendar/layout';
 
 export interface TaskDraft {
 	title: string;
 	description: string;
 	day: IsoDay;
-	/** "HH:MM" */
+	/** Typed clock text, e.g. "9:30 AM" (see parseClock). */
 	start: string;
-	/** "HH:MM" */
+	/** Typed clock text; "12:00 AM" means end of day. */
 	end: string;
 	color: CategoryColor;
 }
@@ -38,8 +38,8 @@ export function emptyDraft(day: IsoDay, startMin: Minutes, title = ''): TaskDraf
 		title,
 		description: '',
 		day,
-		start: formatMinutes(start),
-		end: formatMinutes(Math.min(start + DEFAULT_DURATION_MIN, MINUTES_PER_DAY)),
+		start: formatClock(start),
+		end: formatClock(Math.min(start + DEFAULT_DURATION_MIN, MINUTES_PER_DAY)),
 		color: DEFAULT_COLOR
 	};
 }
@@ -49,10 +49,18 @@ export function draftFromTask(task: Task): TaskDraft {
 		title: task.title,
 		description: task.description,
 		day: task.day,
-		start: formatMinutes(task.startMin),
-		end: formatMinutes(task.endMin),
+		start: formatClock(task.startMin),
+		end: formatClock(task.endMin),
 		color: task.color
 	};
+}
+
+/** Minutes for the draft's typed times (NaN where unparseable). The end reads midnight as 24:00. */
+export function draftTimes(draft: Pick<TaskDraft, 'start' | 'end'>): {
+	startMin: Minutes;
+	endMin: Minutes;
+} {
+	return { startMin: parseClock(draft.start), endMin: parseClock(draft.end, { endOfDay: true }) };
 }
 
 export function validateDraft(draft: TaskDraft, fields: readonly DraftField[]): DraftErrors {
@@ -60,10 +68,9 @@ export function validateDraft(draft: TaskDraft, fields: readonly DraftField[]): 
 	if (!draft.title.trim()) errors.title = 'Give the block a title';
 	if (fields.includes('day') && !isIsoDay(draft.day)) errors.day = 'Pick a valid day';
 	if (fields.includes('time')) {
-		const start = parseTime(draft.start);
-		const end = parseTime(draft.end);
-		if (Number.isNaN(start)) errors.start = 'Use HH:MM';
-		if (Number.isNaN(end)) errors.end = 'Use HH:MM';
+		const { startMin: start, endMin: end } = draftTimes(draft);
+		if (Number.isNaN(start)) errors.start = 'Try 9:30 AM';
+		if (Number.isNaN(end)) errors.end = 'Try 10:30 AM';
 		else if (!Number.isNaN(start) && end <= start) errors.end = 'End must be after start';
 	}
 	return errors;
@@ -77,8 +84,7 @@ export function draftToNewTask(draft: TaskDraft): NewTaskInput {
 		title: draft.title.trim(),
 		description: draft.description.trim(),
 		color: draft.color,
-		startMin: parseTime(draft.start),
-		endMin: parseTime(draft.end)
+		...draftTimes(draft)
 	};
 }
 
@@ -97,8 +103,7 @@ export function diffContent(task: Task, draft: TaskDraft): TaskContentPatch {
 /** Full patch (content + time) of what changed. */
 export function diffDraft(task: Task, draft: TaskDraft): TaskPatch {
 	const patch: TaskPatch = diffContent(task, draft);
-	const startMin = parseTime(draft.start);
-	const endMin = parseTime(draft.end);
+	const { startMin, endMin } = draftTimes(draft);
 	if (startMin !== task.startMin || endMin !== task.endMin) {
 		patch.startMin = startMin;
 		patch.endMin = endMin;
