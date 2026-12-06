@@ -4,7 +4,7 @@
 	import Icon from '$lib/components/ui/Icon.svelte';
 	import Modal from '$lib/components/ui/Modal.svelte';
 	import type { Task } from '$lib/domain/task';
-	import { formatDuration, parseTime } from '$lib/domain/time';
+	import { formatDuration } from '$lib/domain/time';
 	import { formatDayLong, formatTimestamp } from '$lib/format';
 	import { getAppContext } from '$lib/stores/context';
 	import FormError from './FormError.svelte';
@@ -12,6 +12,7 @@
 	import TaskHistory from './TaskHistory.svelte';
 	import {
 		diffDraft,
+		draftTimes,
 		draftFromTask,
 		previewCascade,
 		type DraftField,
@@ -31,7 +32,7 @@
 	let confirmingDelete = $state(false);
 	let error = $state<string | null>(null);
 
-	const cascade = $derived(previewCascade(task, tasks.tasksOn(task.day), parseTime(draft.end)));
+	const cascade = $derived(previewCascade(task, tasks.tasksOn(task.day), draftTimes(draft).endMin));
 
 	async function save(d: TaskDraft) {
 		const patch = diffDraft(task, d);

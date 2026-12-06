@@ -1,30 +1,55 @@
 <script lang="ts">
+	import type { Minutes } from '$lib/domain/task';
+	import { formatClock, parseClock } from '$lib/domain/time';
+	import Combobox from './Combobox.svelte';
 	import Field from './Field.svelte';
+	import { nearestTimeIndex, timeOptions } from './time-options';
 
-	/** HH:MM text input (allows 24:00, which native time inputs cannot express). */
+	/**
+	 * 12-hour time input: type freely ("9", "930p", "21:30") or pick from a 15-minute list.
+	 * Typed text is normalised to "9:30 PM" on blur/Enter when it parses.
+	 */
 	let {
 		id,
 		label,
 		value = $bindable(),
 		error,
-		disabled = false
-	}: { id: string; label: string; value: string; error?: string; disabled?: boolean } = $props();
+		disabled = false,
+		after,
+		endOfDay = false
+	}: {
+		id: string;
+		label: string;
+		value: string;
+		error?: string;
+		disabled?: boolean;
+		/** End pickers: list only times after this one, with spans ("1h 30m"). */
+		after?: Minutes;
+		/** Read "12:00 AM" as the end of the day (24:00). */
+		endOfDay?: boolean;
+	} = $props();
+
+	const options = $derived(timeOptions({ after }));
+
+	function normalize(text: string): string {
+		const min = parseClock(text, { endOfDay });
+		return Number.isNaN(min) ? text : formatClock(min);
+	}
 </script>
 
 <Field {id} {label} {error}>
 	{#snippet children({ describedBy, invalid })}
-		<input
+		<Combobox
 			bind:value
 			{id}
+			{options}
+			{normalize}
+			{describedBy}
+			{invalid}
 			{disabled}
-			type="text"
-			inputmode="numeric"
-			autocomplete="off"
-			placeholder="09:00"
-			maxlength={5}
-			class="input-control font-mono tabular-nums"
-			aria-invalid={invalid}
-			aria-describedby={describedBy}
+			findActive={(text, opts) => nearestTimeIndex(text, opts, endOfDay)}
+			placeholder="9:00 AM"
+			class="tabular-nums"
 		/>
 	{/snippet}
 </Field>

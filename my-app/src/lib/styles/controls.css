@@ -2,6 +2,7 @@
  * Shared control recipes, defined once and consumed as Tailwind utilities.
  * - `surface-panel`: DESIGN.md "Instrument panel · level 1".
  * - `input-control`: every text-like input (TextField, TextArea, TimeField, DateField).
+ * - `dropdown-option`: one row in any listbox (Combobox).
  * - `figure-caption`: mono uppercase figure marking.
  */
 @utility surface-panel {
@@ -55,4 +56,28 @@
 	letter-spacing: normal;
 	text-transform: uppercase;
 	color: var(--color-faint);
+}
+
+@utility dropdown-option {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	min-height: var(--dropdown-row-h);
+	padding: 0 var(--control-pad-x-input);
+	font-size: var(--text-small);
+	line-height: var(--text-small--line-height);
+	letter-spacing: var(--text-small--letter-spacing);
+	color: var(--color-body);
+	white-space: nowrap;
+	cursor: pointer;
+
+	&:hover {
+		background: var(--wash-soft);
+		color: var(--color-heading);
+	}
+	&[aria-selected='true'] {
+		background: var(--color-hover-wash);
+		color: var(--color-heading);
+	}
 }
