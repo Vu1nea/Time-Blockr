@@ -32,7 +32,7 @@ import {
 } from '../repositories';
 import { planSchedule } from '$lib/domain/schedule';
 import { diffFields } from '../tasks/diff';
-import { NotFoundError } from '../tasks/errors';
+import { NotFoundError, ValidationError } from '../tasks/errors';
 import {
 	assertTimeRange,
 	parseId,
@@ -145,7 +145,29 @@ export class TaskService {
 			const at = this.now();
 			const diff = diffFields(before, applied, CONTENT_KEYS);
 			const task = this.deps.tasks.update(taskId, { ...applied, loggedAt: at }, at)!;
-			this.deps.logs.insert({ taskId, loggedAt: at, note: note ?? '', changes: diff });
+			this.deps.logs.insert({
+				taskId,
+				action: 'log',
+				loggedAt: at,
+				note: note ?? '',
+				changes: diff
+			});
+			return { task, affected: [task] };
+		});
+	}
+
+	/**
+	 * Undo a log: clear `loggedAt` and record an `unlog` row. Content changes made while logging are
+	 * kept (they are ordinary edits). Rejects a task that is not logged.
+	 */
+	unlog(id: unknown): MutationResult {
+		const taskId = parseId(id);
+		return this.deps.transaction(() => {
+			const before = this.require(taskId);
+			if (before.loggedAt === null) throw new ValidationError(`Task ${taskId} is not logged`);
+			const at = this.now();
+			const task = this.deps.tasks.update(taskId, { loggedAt: null }, at)!;
+			this.deps.logs.insert({ taskId, action: 'unlog', loggedAt: at, note: '', changes: {} });
 			return { task, affected: [task] };
 		});
 	}

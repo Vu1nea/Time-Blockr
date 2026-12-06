@@ -1,4 +1,4 @@
-import type { TaskLogEntry } from '$lib/domain/task';
+import type { LogAction, TaskLogEntry } from '$lib/domain/task';
 import type { Database } from '../db/connection';
 import type { NewTaskLogEntry, TaskLogRepository } from './types';
 
@@ -8,6 +8,7 @@ export function rowToTaskLog(r: Row): TaskLogEntry {
 	return {
 		id: Number(r.id),
 		taskId: Number(r.task_id),
+		action: String(r.action) as LogAction,
 		loggedAt: String(r.logged_at),
 		note: String(r.note),
 		changes: JSON.parse(String(r.changes)) as TaskLogEntry['changes']
@@ -19,8 +20,10 @@ export class SqliteTaskLogRepository implements TaskLogRepository {
 
 	insert(entry: NewTaskLogEntry): TaskLogEntry {
 		const { lastInsertRowid } = this.db
-			.prepare('INSERT INTO task_logs (task_id, logged_at, note, changes) VALUES (?, ?, ?, ?)')
-			.run(entry.taskId, entry.loggedAt, entry.note, JSON.stringify(entry.changes));
+			.prepare(
+				'INSERT INTO task_logs (task_id, action, logged_at, note, changes) VALUES (?, ?, ?, ?, ?)'
+			)
+			.run(entry.taskId, entry.action, entry.loggedAt, entry.note, JSON.stringify(entry.changes));
 		return { id: Number(lastInsertRowid), ...entry };
 	}
 

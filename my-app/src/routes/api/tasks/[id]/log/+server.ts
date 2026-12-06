@@ -5,3 +5,7 @@ import type { RequestHandler } from './$types';
 
 export const POST: RequestHandler = ({ params, request }) =>
 	handle(async () => json(getTaskService().log(params.id, await readJson(request))));
+
+/** Unlog: clears the logged state and records an `unlog` entry. */
+export const DELETE: RequestHandler = ({ params }) =>
+	handle(() => json(getTaskService().unlog(params.id)));

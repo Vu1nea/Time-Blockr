@@ -236,6 +236,7 @@ describe('log', () => {
 			{
 				id: expect.any(Number),
 				taskId: a.id,
+				action: 'log',
 				loggedAt: r.task.loggedAt,
 				note: 'ran over',
 				changes: {
@@ -263,6 +264,35 @@ describe('log', () => {
 		const a = make(540, 600);
 		expect(() => service.log(a.id, { changes: { startMin: 0 } })).toThrow(ValidationError);
 		expect(() => service.log(999, {})).toThrow(NotFoundError);
+	});
+});
+
+describe('unlog', () => {
+	it('clears loggedAt, keeps logged content changes and records an unlog entry', () => {
+		const t = make(540, 600);
+		service.log(t.id, { changes: { title: 'Renamed' }, pushToNextDay: true });
+		const res = service.unlog(t.id);
+		expect(res.task).toMatchObject({ loggedAt: null, title: 'Renamed', day: NEXT });
+		expect(res.affected.map((x) => x.id)).toEqual([t.id]);
+		const { logs } = service.history(t.id);
+		expect(logs.map((l) => l.action)).toEqual(['log', 'unlog']);
+		expect(logs[1]).toMatchObject({ note: '', changes: {} });
+		expect(count('time_changes')).toBe(0);
+	});
+
+	it('can log again after unlogging', () => {
+		const t = make(540, 600);
+		service.log(t.id, { changes: {} });
+		service.unlog(t.id);
+		expect(service.log(t.id, { changes: {} }).task.loggedAt).not.toBeNull();
+		expect(service.history(t.id).logs.map((l) => l.action)).toEqual(['log', 'unlog', 'log']);
+	});
+
+	it('rejects a task that is not logged, and 404s on missing task', () => {
+		const t = make(540, 600);
+		expect(() => service.unlog(t.id)).toThrow(ValidationError);
+		expect(count('task_logs')).toBe(0);
+		expect(() => service.unlog(9999)).toThrow(NotFoundError);
 	});
 });
 

@@ -9,6 +9,7 @@ All bodies JSON. Types from `src/lib/domain/task.ts`. Errors: `{ "message": stri
 | PATCH | `/api/tasks/:id` | `UpdateTaskInput` (`TaskPatch` + optional `schedule`) | `MutationResult` |
 | DELETE | `/api/tasks/:id` | – | `{ ok: true }` |
 | POST | `/api/tasks/:id/log` | `LogTaskInput` | `MutationResult` |
+| DELETE | `/api/tasks/:id/log` | – | `MutationResult` (unlog) |
 | GET | `/api/tasks/:id/history` | – | `TaskHistory` |
 
 ## Rules
@@ -25,4 +26,6 @@ All bodies JSON. Types from `src/lib/domain/task.ts`. Errors: `{ "message": stri
   edited id). All in one transaction. Invalid `schedule` values are a 400.
 - **Log** (POST log): applies `changes` (+ `pushToNextDay` = day + 1), sets `loggedAt`, writes one
   `task_logs` row with field-level before/after diff. Log never touches times and never writes `time_changes`.
+- **Unlog** (DELETE log): clears `loggedAt` and writes a `task_logs` row with `action='unlog'` (logs have
+  `action='log'`). Content changes made while logging are kept. 400 if the task is not logged.
 - Time changes and logs live in separate tables: `task_logs`, `time_changes`.
