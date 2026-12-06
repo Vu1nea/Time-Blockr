@@ -1,0 +1,94 @@
+/*
+ * Design tokens — single source of truth for every visual value (see ../../../../DESIGN.md).
+ * Components MUST reference these (via Tailwind theme utilities or var()) instead of raw values.
+ */
+@theme {
+	/* Neutral surfaces */
+	--color-canvas: #08090a;
+	--color-deep-frame: #090a0b;
+	--color-panel: #0f1011;
+	--color-frame: #101112;
+	--color-soft-wash: #141516;
+	--color-hover-wash: #191a1b;
+	--color-edge: #1c1d1e;
+	--color-rule: #23252a;
+	--color-panel-edge: #262727;
+
+	/* Text */
+	--color-heading: #f7f8f8;
+	--color-body: #d0d6e0;
+	--color-muted: #8a8f98;
+	--color-faint: #62666d;
+	--color-button: #e5e5e6;
+
+	/* Accent (sparing) */
+	--color-proof-lime: #e4f222;
+	--color-proof-blue: #d1e6ff;
+	--color-proof-lilac: #ece3ff;
+	--color-danger: #eb5757;
+
+	/* Category colors — keys match CATEGORY_COLORS in domain/task.ts */
+	--color-cat-slate: #8a8f98;
+	--color-cat-blue: #7aa7ff;
+	--color-cat-lilac: #b59cff;
+	--color-cat-lime: #e4f222;
+	--color-cat-rose: #f07a9a;
+	--color-cat-amber: #f2b84b;
+	--color-cat-teal: #4cc9b0;
+
+	/* Typography */
+	--font-sans: 'Inter Variable', 'SF Pro Display', -apple-system, system-ui, 'Segoe UI', Roboto, sans-serif;
+	--font-mono: 'Berkeley Mono', 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+	--text-figure: 12px;
+	--text-figure--line-height: 1.4;
+	--text-small: 13px;
+	--text-small--line-height: 1.5;
+	--text-small--letter-spacing: -0.01em;
+	--text-body: 15px;
+	--text-body--line-height: 1.6;
+	--text-body--letter-spacing: -0.011em;
+	--text-lead: 24px;
+	--text-lead--line-height: 1.33;
+	--text-lead--letter-spacing: -0.012em;
+	--text-heading: 48px;
+	--text-heading--line-height: 1;
+	--text-heading--letter-spacing: -0.022em;
+
+	--font-weight-normal: 400;
+	--font-weight-medium: 510;
+
+	/* Radius */
+	--radius-pill: 9999px;
+	--radius-panel: 12px;
+	--radius-card: 8px;
+	--radius-chip: 6px;
+
+	/* Depth */
+	--shadow-floating: rgba(0, 0, 0, 0.25) 0px 2px 32px 0px;
+	--shadow-secondary:
+		rgba(255, 255, 255, 0.03) 0px 0px 0px 1px inset, rgba(255, 255, 255, 0.04) 0px 1px 0px 0px inset,
+		rgba(0, 0, 0, 0.6) 0px 0px 0px 1px, rgba(0, 0, 0, 0.1) 0px 4px 4px 0px;
+}
+
+:root {
+	/* Translucent edges (alpha recipes; theme colors above are their opaque equivalents) */
+	--edge-fine: rgba(255, 255, 255, 0.08);
+	--edge-raised: rgba(255, 255, 255, 0.12);
+	--wash-soft: rgba(255, 255, 255, 0.05);
+	--light-field: radial-gradient(circle, rgba(255, 255, 255, 0.04) 0%, rgba(0, 0, 0, 0) 50%);
+
+	/* Calendar geometry */
+	--cal-hour-height: 48px;
+	--cal-gutter-width: 64px;
+	--cal-header-height: 56px;
+
+	/* Control sizes */
+	--control-h: 44px;
+	--control-h-sm: 32px;
+
+	/* Motion */
+	--ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+	--dur-fast: 120ms;
+	--dur-base: 200ms;
+}
